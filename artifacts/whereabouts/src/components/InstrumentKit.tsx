@@ -1,7 +1,7 @@
-import {Component,createContext,lazy,memo,Suspense,useContext,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react';
+import {Component,createContext,lazy,memo,Suspense,useContext,useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore,type ReactNode,type RefObject} from 'react';
 import {Canvas,useFrame,useThree} from '@react-three/fiber';
 import {Environment,Lightformer,PerspectiveCamera,View} from '@react-three/drei';
-import {DirectionalLight,PerspectiveCamera as ThreePerspectiveCamera} from 'three';
+import {DirectionalLight,type Group,PerspectiveCamera as ThreePerspectiveCamera,type Texture} from 'three';
 import {PhysicalModel,type InstrumentKind,type InstrumentPalette,type SwatchMotion} from './physical-models';
 import type {InstrumentInteraction} from './instrument-meshes';
 import {installLayoutMonitor} from '@/lib/control-layout';
@@ -35,7 +35,7 @@ export function InstrumentKit({children}:{children:ReactNode}){
       gl={{alpha:true,antialias:true,powerPreference:'low-power',toneMapping:instrumentRenderer.toneMapping,outputColorSpace:instrumentRenderer.outputColorSpace}}
       onCreated={({gl})=>{gl.setClearAlpha(0);gl.shadowMap.type=instrumentRenderer.shadowType;gl.debug.onShaderError=(context,program,vertex,fragment)=>fail(`Instrument shader compilation failed: ${[context.getProgramInfoLog(program),context.getShaderInfoLog(vertex),context.getShaderInfoLog(fragment)].filter(Boolean).join(' ').slice(0,2400)}`);gl.domElement.addEventListener('webglcontextlost',()=>fail('WebGL context lost.'),{once:true});}}
       fallback={<span>3D requires a browser with canvas support.</span>} style={{position:'fixed',inset:0,pointerEvents:'none',zIndex:'var(--instrument-layer,1)'}}>
-      <View.Port/><FrameCoordinator/>
+      <SharedEnvironmentSource/><View.Port/><FrameCoordinator/>
     </Canvas>
   </Boundary>}</Rendering.Provider>;
 }
@@ -118,11 +118,13 @@ export function InstrumentView({kind,value=0,active=false,pressed=false,amount=0
         <CalibratedCamera track={local}/>
         <AuthoritativeViewViewport track={local}/>
         <InstrumentLights palette={palette} host={host??local}/>
-        <SoftboxEnvironment/>
+        <ViewEnvironment/>
+        <CompiledBeforeShown>
         <InvalidateModel value={value} amount={amount} active={active} pressed={pressed} swatch={swatch} host={host??local}>
           <PhysicalModel kind={kind} value={value} active={active} pressed={pressed} amount={amount} count={count} palette={palette} colors={colors} labels={labels} media={media} onRendered={()=>setReady(true)} interaction={interaction} width={dimensions.width} height={dimensions.height} swatch={swatch} angle={angle} selector={selector}/>
         </InvalidateModel>
         <mesh position={[0,0,-.15]} receiveShadow><planeGeometry args={[dimensions.width+bleed*2,dimensions.height+bleed*2]}/><shadowMaterial transparent opacity={.24} depthWrite={false}/></mesh>
+        </CompiledBeforeShown>
         <ActualSceneExport kind={kind} track={local} ready={ready}/>
         </>}
       </View>:<div ref={local} className="physical-view instrument-track" aria-hidden="true"/>}
@@ -170,6 +172,34 @@ function ActualSceneExport({kind,track,ready}:{kind:InstrumentKind;track:RefObje
   },[kind,track,ready,gl,scene,camera]);return null;
 }
 const SoftboxEnvironment=memo(function SoftboxEnvironment(){return <Environment frames={1} resolution={256} near={1} far={2000}><color attach="background" args={[instrumentStudioSurround]}/>{instrumentSoftboxes.map((box,i)=><Lightformer key={i} {...box} color="#faf9f4"/>)}</Environment>;});
+// One softbox environment for the whole app. Building it per View re-rendered a
+// cube map and re-filtered it on every page that mounted an instrument.
+const sharedEnvironment={texture:null as Texture|null,listeners:new Set<()=>void>()};
+const subscribeEnvironment=(listener:()=>void)=>{sharedEnvironment.listeners.add(listener);return()=>{sharedEnvironment.listeners.delete(listener);};};
+const readEnvironment=()=>sharedEnvironment.texture;
+function SharedEnvironmentSource(){
+  const scene=useThree(s=>s.scene);
+  useFrame(()=>{const texture=scene.environment;if(texture&&texture!==sharedEnvironment.texture){sharedEnvironment.texture=texture;sharedEnvironment.listeners.forEach(listener=>listener());}});
+  return <SoftboxEnvironment/>;
+}
+function ViewEnvironment(){
+  const scene=useThree(s=>s.scene),invalidate=useThree(s=>s.invalidate),texture=useSyncExternalStore(subscribeEnvironment,readEnvironment);
+  useLayoutEffect(()=>{scene.environment=texture;invalidate();return()=>{scene.environment=null;};},[scene,texture,invalidate]);
+  return null;
+}
+/** Compiles a View's shaders off the main thread, then reveals the model. Until then the PNG fallback stays visible. */
+function CompiledBeforeShown({children}:{children:ReactNode}){
+  const gl=useThree(s=>s.gl),camera=useThree(s=>s.camera),scene=useThree(s=>s.scene),invalidate=useThree(s=>s.invalidate),group=useRef<Group>(null);
+  const texture=useSyncExternalStore(subscribeEnvironment,readEnvironment),[compiled,setCompiled]=useState(false);
+  useEffect(()=>{
+    const node=group.current;if(!node||!texture||compiled)return;let live=true;
+    // The environment must already be attached so the compiled program matches the one used to draw.
+    scene.environment=texture;
+    gl.compileAsync(node,camera,scene).catch(()=>undefined).then(()=>{if(live){setCompiled(true);invalidate();}});
+    return()=>{live=false;};
+  },[gl,camera,scene,texture,compiled,invalidate]);
+  return <group ref={group} visible={compiled}>{children}</group>;
+}
 function InvalidateModel({children,value,amount,active,pressed,swatch,host}:{children:ReactNode;value:number;amount:number;active:boolean;pressed:boolean;swatch?:SwatchMotion;host:RefObject<HTMLElement|null>}){
   const invalidate=useThree(s=>s.invalidate);
   useEffect(()=>invalidate(),[value,amount,active,pressed,swatch,invalidate]);
