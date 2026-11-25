@@ -433,7 +433,10 @@ function InvestigateRoute() { return <Protected>{null}</Protected>; }
 function PersistentInvestigation(){
   const[location]=useLocation();
   const{user}=useUser();
-  return <Show when="signed-in"><div hidden={location!=='/investigate'} data-report-background><AppShell><InvestigatePage key={user?.id}/></AppShell></div></Show>;
+  // Start a blank form once every selected report has saved. Partial failures keep files and notes for retry.
+  const phase=useReportOperation().state.phase,[formGeneration,setFormGeneration]=useState(0);
+  useEffect(()=>{if(phase==='completed')setFormGeneration(current=>current+1);},[phase]);
+  return <Show when="signed-in"><div hidden={location!=='/investigate'} data-report-background><AppShell><InvestigatePage key={`${user?.id}:${formGeneration}`}/></AppShell></div></Show>;
 }
 function GuideStartRoute() { return <Protected><AppShell><GuideStartPage /></AppShell></Protected>; }
 function GuideCaseRoute() { return <Protected><AppShell><GuideCasePage /></AppShell></Protected>; }
