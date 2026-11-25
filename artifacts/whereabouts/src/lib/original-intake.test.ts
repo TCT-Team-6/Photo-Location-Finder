@@ -30,14 +30,14 @@ test("up to 6 photos, video stays alone", () => {
   const plan = planSelection([], files, false, id);
   assert.equal(plan.items.length, 6);
   assert.equal(plan.errors.length, 2);
-  assert.equal(new Set(plan.items.map((i) => i.requestId)).size, 6);
+  assert.equal(new Set(plan.items.map((i) => i.id)).size, 6);
   const withVideo = planSelection(plan.items, [file("v.mp4", "video/mp4")], true, id);
   assert.equal(withVideo.items.length, 6);
   assert.equal(planSelection([], [file("v.mp4", "video/mp4")], true, id).items[0].kind, "video");
 });
 
-test("retry reuses the same requestId", async () => {
-  const item: IntakeItem = { id: "1", file: file("a.jpg", "image/jpeg"), requestId: "req-1", kind: "image", status: "ready" };
+test("each run, including a retry, sends a new request ID", async () => {
+  const item: IntakeItem = { id: "1", file: file("a.jpg", "image/jpeg"), kind: "image", status: "ready" };
   const seen: string[] = [];
   let fail = true;
   const deps = {
@@ -55,7 +55,8 @@ test("retry reuses the same requestId", async () => {
   const second = await runIntakeItem(item, deps as never);
   assert.equal(second.status, "saved");
   assert.equal(second.analysisStatus, "analyzing");
-  assert.deepEqual(seen, ["req-1", "req-1"]);
+  assert.equal(seen.length, 2);
+  assert.notEqual(seen[0], seen[1]);
 });
 
 test("key moments and gps are backwards compatible", () => {

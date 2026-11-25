@@ -5,6 +5,7 @@ import {
   isGenericUnknownPlace,
   type LocationVisionFallback,
 } from "./imageLocationFallback";
+import { randomUUID } from "node:crypto";
 import { isVideo } from "./locatorMedia";
 import { logger } from "./logger";
 
@@ -397,6 +398,8 @@ export async function analyzeImageLocation(
     response = await fetch(locatorEndpoint(video ? "analyze-video" : "analyze"), {
       method: "POST",
       body: form,
+      // Ask the locator and any proxy in front of it not to serve a stored result for repeated images.
+      headers: { "Cache-Control": "no-cache, no-store", Pragma: "no-cache", "X-Request-ID": randomUUID() },
       signal: AbortSignal.timeout(video ? 360_000 : 180_000),
     });
   } catch {

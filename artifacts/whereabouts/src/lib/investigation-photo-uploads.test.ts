@@ -27,7 +27,6 @@ function selectedPhotos(slotIds: PhotoUploadSlotId[]) {
     .map((slot) => ({
       slot,
       file: new File([slot.id], `${slot.id}.jpg`, { type: "image/jpeg" }),
-      requestId: `request-${slot.id}`,
     }));
 }
 
@@ -84,10 +83,7 @@ test("creates one distinct investigation with shared metadata for every non-empt
     assert.deepEqual(progressDesks, slotIds.flatMap((desk) => [desk, desk]));
     assert.equal(investigationInputs.length, slotIds.length);
     assert.equal(new Set(investigationInputs.map((input) => input.objectPath)).size, slotIds.length);
-    assert.deepEqual(
-      investigationInputs.map((input) => input.clientRequestId),
-      slotIds.map((slotId) => `request-${slotId}`),
-    );
+    assert.equal(new Set(investigationInputs.map((input) => input.clientRequestId)).size, slotIds.length);
     assert.deepEqual(
       result.created.map((item) => item.slotLabel),
       slots.filter((slot) => slotIds.includes(slot.id)).map((slot) => slot.label),
@@ -180,7 +176,7 @@ test("does not retry analysis failures caused by exhausted provider credits", as
   assert.match(result.failed.original ?? "", /no remaining credits/);
 });
 
-test("reuses the selected photo request ID after a committed save response is lost", async () => {
+test("a retry after a lost save response requests a fresh analysis with a new request ID", async () => {
   const remaining = new Map(selectedPhotos(["original"]).map((item) => [item.slot.id, item]));
   const savedByRequestId = new Map<
     string,
@@ -236,14 +232,14 @@ test("reuses the selected photo request ID after a committed save response is lo
   assert.deepEqual(retry.created, [
     { id: "saved-once", title: "Investigations — original", slotLabel: "Investigations" },
   ]);
-  assert.equal(savedByRequestId.size, 1);
   assert.equal(requestInputs.length, 2);
-  assert.equal(requestInputs[0].clientRequestId, requestInputs[1].clientRequestId);
+  // A retry is a new analysis request; the earlier saved result is never replayed.
+  assert.notEqual(requestInputs[0].clientRequestId, requestInputs[1].clientRequestId);
   assert.notEqual(requestInputs[0].objectPath, requestInputs[1].objectPath);
   assert.equal(remaining.size, 0);
 });
 
-test("retries transient upload and save errors without storing a duplicate investigation", async () => {
+test("retries transient upload and save errors with a fresh request ID for each save attempt", async () => {
   const photos = selectedPhotos(["original"]);
   const requestInputs: InvestigationInput[] = [];
   const savedByRequestId = new Map<string, { id: string; title: string }>();
@@ -297,8 +293,7 @@ test("retries transient upload and save errors without storing a duplicate inves
   }]);
   assert.equal(uploadAttempts, 2);
   assert.equal(saveAttempts, 2);
-  assert.equal(savedByRequestId.size, 1);
-  assert.equal(requestInputs[0]?.clientRequestId, requestInputs[1]?.clientRequestId);
+  assert.notEqual(requestInputs[0]?.clientRequestId, requestInputs[1]?.clientRequestId);
   assert.equal(requestInputs[0]?.objectPath, requestInputs[1]?.objectPath);
 });
 

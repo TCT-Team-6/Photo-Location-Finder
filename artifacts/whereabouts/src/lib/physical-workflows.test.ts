@@ -44,7 +44,7 @@ test('layout monitor includes interaction shifts for exactly 500ms',()=>{
 test('cancel after a transfer prevents analysis and unstarted queue uploads, retaining input objects',async()=>{
   const abort=new AbortController(),files=[new File(['a'],'a.jpg',{type:'image/jpeg'}),new File(['b'],'b.jpg',{type:'image/jpeg'})];
   let uploads=0,creates=0,requests=0;
-  const selected=files.map((file,i)=>({slot:{id:'original' as const,label:'Investigations',description:'Selected photo'},file,requestId:`stable-${i}`}));
+  const selected=files.map((file,i)=>({slot:{id:'original' as const,label:'Investigations',description:'Selected photo'},file}));
   const result=await processInvestigationPhotoUploads({selected,title:'Retain this',context:'Private note',shotAt:'',signal:abort.signal,getContentType:()=> 'image/jpeg',
     requestUploadUrl:async()=>{requests++;return {uploadURL:'https://local.invalid/upload',objectPath:'/objects/test'};},
     uploadFile:async()=>{uploads++;abort.abort();},createInvestigation:async()=>{creates++;return{id:'unexpected',title:'unexpected'};}});

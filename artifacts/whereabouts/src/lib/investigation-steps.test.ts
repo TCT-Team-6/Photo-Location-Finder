@@ -8,7 +8,7 @@ test('file selection gates step 01; no earlier step or busy/empty form submits',
   assert.equal(canSubmitInvestigation(3,6,false),true);assert.equal(canSubmitInvestigation(3,0,false),false);assert.equal(canSubmitInvestigation(3,1,true),false);
 });
 test('sorting keeps file objects, request IDs, saved status and desk contracts intact',()=>{
-  const rows=[{id:'a',file:{name:'redwood.jpg'},requestId:'stable-a',desk:'fake-news',status:'saved'},{id:'b',file:{name:'scene.png'},requestId:'stable-b',desk:'recreation',status:'selected'}];
+  const rows=[{id:'a',file:{name:'redwood.jpg'},desk:'fake-news',status:'saved'},{id:'b',file:{name:'scene.png'},desk:'recreation',status:'selected'}];
   const sorted=movePrint(rows,'a',1);assert.equal(sorted[0],rows[1]);assert.equal(sorted[1],rows[0]);assert.equal(rows[0].id,'a');assert.deepEqual(movePrint(rows,'unknown',0),rows);
 });
 test('print inertia is a finite spring sequence that returns exactly to its layout position',()=>{

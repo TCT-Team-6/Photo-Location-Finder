@@ -12,7 +12,6 @@ import type {
 export type SelectedInvestigationPhoto = {
   slot: PhotoUploadSlotDefinition;
   file: File;
-  requestId: string;
 };
 
 export type SavedInvestigationPhoto = {
@@ -93,7 +92,7 @@ export async function processInvestigationPhotoUploads({
   const created: SavedInvestigationPhoto[] = [];
   const failed: Partial<Record<PhotoUploadSlotId, string>> = {};
 
-  for (const [index, { slot, file, requestId }] of selected.entries()) {
+  for (const [index, { slot, file }] of selected.entries()) {
     if(signal?.aborted)break;
     const contentType = getContentType(file);
     if (!contentType) {
@@ -122,7 +121,8 @@ export async function processInvestigationPhotoUploads({
       const result = await retryOnce(() => {signal?.throwIfAborted();return createInvestigation({
         data: {
           objectPath: upload.objectPath,
-          clientRequestId: requestId,
+          // Every attempt is a new analysis. Never let the server match an earlier submission.
+          clientRequestId: crypto.randomUUID(),
           desk: slot.id,
           originalName: file.name,
           contentType,

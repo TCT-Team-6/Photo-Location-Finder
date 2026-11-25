@@ -46,6 +46,8 @@ const VISUAL_MODEL_IMAGE_TYPES = new Set([
   "image/gif",
 ]);
 
+const DUPLICATE_SUBMISSION_ERROR =
+  "This upload was already submitted. Upload the photo again to run a new analysis.";
 router.use(requireUser);
 
 router.get("/locator-health", async (_req, res) => {
@@ -231,18 +233,9 @@ router.post(
         ),
       )
       .limit(1);
+    // Never replay an earlier result. Each upload must get its own fresh analysis.
     if (existingInvestigation) {
-      await db
-        .delete(pendingPhotoUploadsTable)
-        .where(
-          and(
-            eq(pendingPhotoUploadsTable.objectPath, objectPath),
-            eq(pendingPhotoUploadsTable.userId, userId),
-          ),
-        );
-      res
-        .status(200)
-        .json(CreateInvestigationResponse.parse(existingInvestigation));
+      res.status(409).json({ error: DUPLICATE_SUBMISSION_ERROR });
       return;
     }
 
@@ -295,15 +288,15 @@ router.post(
         }).onConflictDoNothing({
           target: [investigationsTable.userId, investigationsTable.clientRequestId],
         }).returning();
-        const [saved] = inserted ? [inserted] : await db.select().from(investigationsTable)
-          .where(and(eq(investigationsTable.userId, userId),
-            eq(investigationsTable.clientRequestId, parsed.data.clientRequestId))).limit(1);
-        if (!saved) throw new Error("Video save conflict could not be resolved.");
+        if (!inserted) {
+          res.status(409).json({ error: DUPLICATE_SUBMISSION_ERROR });
+          return;
+        }
         await db.delete(pendingPhotoUploadsTable).where(and(
           eq(pendingPhotoUploadsTable.objectPath, objectPath),
           eq(pendingPhotoUploadsTable.userId, userId),
         ));
-        res.status(inserted ? 201 : 200).json(CreateInvestigationResponse.parse(saved));
+        res.status(201).json(CreateInvestigationResponse.parse(inserted));
         return;
       }
 
@@ -418,24 +411,11 @@ router.post(
         })
         .returning();
 
-      const [investigation] = insertedInvestigation
-        ? [insertedInvestigation]
-        : await db
-            .select()
-            .from(investigationsTable)
-            .where(
-              and(
-                eq(investigationsTable.userId, userId),
-                eq(
-                  investigationsTable.clientRequestId,
-                  parsed.data.clientRequestId,
-                ),
-              ),
-            )
-            .limit(1);
-      if (!investigation) {
-        throw new Error("Investigation idempotency conflict could not be resolved.");
+      if (!insertedInvestigation) {
+        res.status(409).json({ error: DUPLICATE_SUBMISSION_ERROR });
+        return;
       }
+      const investigation = insertedInvestigation;
 
       await db
         .delete(pendingPhotoUploadsTable)
@@ -446,9 +426,7 @@ router.post(
           ),
         );
 
-      res
-        .status(insertedInvestigation ? 201 : 200)
-        .json(CreateInvestigationResponse.parse(investigation));
+      res.status(201).json(CreateInvestigationResponse.parse(investigation));
     } catch (error) {
       if (error instanceof ObjectNotFoundError) {
         res.status(404).json({ error: "The uploaded photo could not be found." });

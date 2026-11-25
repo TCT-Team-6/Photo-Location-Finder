@@ -543,3 +543,31 @@ test("retry is idempotent for a running video and does not restart it", async ()
 test.after(() => {
   server.close();
 });
+
+test("a reused request ID is rejected instead of replaying the earlier saved analysis", async () => {
+  selectQueryCount = 0;
+  persistedValues = undefined;
+  originalAnalyzerCalls = 0;
+  selectedReport = reportFixture();
+  try {
+    const response = await fetch(`http://127.0.0.1:${listenPort}/investigations`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        objectPath: "/objects/uploads/test-photo",
+        clientRequestId: "d4864dca-0654-41ea-83bf-96791047c59f",
+        originalName: "test-photo.jpg",
+        contentType: "image/jpeg",
+        desk: "original",
+      }),
+    });
+    assert.equal(response.status, 409);
+    const body = await response.json() as Record<string, unknown>;
+    assert.equal(body.summary, undefined);
+    assert.equal(body.candidates, undefined);
+    assert.equal(persistedValues, undefined);
+    assert.equal(originalAnalyzerCalls, 0);
+  } finally {
+    selectedReport = undefined;
+  }
+});

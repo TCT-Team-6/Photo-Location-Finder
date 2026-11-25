@@ -637,13 +637,6 @@ function InvestigatePage() {
     recreation: null,
     'fake-news': null,
   });
-  const [requestIds, setRequestIds] = useState<
-    Record<PhotoUploadSlotId, string | null>
-  >({
-    original: null,
-    recreation: null,
-    'fake-news': null,
-  });
   const [title, setTitle] = useState('');
   const [context, setContext] = useState('');
   const [journalismQuestion, setJournalismQuestion] = useState('');
@@ -692,7 +685,6 @@ function InvestigatePage() {
     const contentType = imageContentType(selected);
     if (!contentType) {
       setFiles((current) => ({ ...current, [slotId]: null }));
-      setRequestIds((current) => ({ ...current, [slotId]: null }));
       setSlotErrors((current) => ({
         ...current,
         [slotId]:
@@ -702,7 +694,6 @@ function InvestigatePage() {
     }
     if (slotId !== 'original' && !visualModelImageTypes.has(contentType)) {
       setFiles((current) => ({ ...current, [slotId]: null }));
-      setRequestIds((current) => ({ ...current, [slotId]: null }));
       setSlotErrors((current) => ({
         ...current,
         [slotId]: 'For this desk, use a JPEG, PNG, WebP, or non-animated GIF image.',
@@ -711,7 +702,6 @@ function InvestigatePage() {
     }
     if (selected.size > 25 * 1024 * 1024) {
       setFiles((current) => ({ ...current, [slotId]: null }));
-      setRequestIds((current) => ({ ...current, [slotId]: null }));
       setSlotErrors((current) => ({
         ...current,
         [slotId]: 'This image is larger than 25 MB. Choose a smaller file.',
@@ -719,7 +709,6 @@ function InvestigatePage() {
       return;
     }
     setFiles((current) => ({ ...current, [slotId]: selected }));
-    setRequestIds((current) => ({ ...current, [slotId]: crypto.randomUUID() }));
     setFailureMessage('');
     if (!shotAt || dateFromPhoto) {
       void readPhotoTakenDate(selected).then((taken) => {
@@ -729,7 +718,6 @@ function InvestigatePage() {
   };
   const removeSelectedFile = (slotId: PhotoUploadSlotId) => {
     setFiles((current) => ({ ...current, [slotId]: null }));
-    setRequestIds((current) => ({ ...current, [slotId]: null }));
     setSlotErrors((current) => ({ ...current, [slotId]: undefined }));
     setBatchStatus('');
   };
@@ -745,12 +733,11 @@ function InvestigatePage() {
     setBatchStatus('');
     setFailureMessage('');
     setSavedInvestigations([]);
-    const selected:Array<{slot:PhotoUploadSlotDefinition;file:File;requestId:string;extraId?:string}> = investigationPhotoSlots.flatMap((slot) => {
+    const selected:Array<{slot:PhotoUploadSlotDefinition;file:File;extraId?:string}> = investigationPhotoSlots.flatMap((slot) => {
       const file = files[slot.id];
-      const requestId = requestIds[slot.id];
-      return file && requestId ? [{ slot, file, requestId }] : [];
+      return file ? [{ slot, file }] : [];
     });
-    selected.push(...extraFiles.map(row=>({slot:investigationPhotoSlots.find(slot=>slot.id===row.desk)!,file:row.file,requestId:row.id,extraId:row.id})));
+    selected.push(...extraFiles.map(row=>({slot:investigationPhotoSlots.find(slot=>slot.id===row.desk)!,file:row.file,extraId:row.id})));
     selected.sort((a,b)=>{const ai=a.extraId??`slot:${a.slot.id}`,bi=b.extraId??`slot:${b.slot.id}`;return(printOrder.includes(ai)?printOrder.indexOf(ai):999)-(printOrder.includes(bi)?printOrder.indexOf(bi):999);});
     if(originalCount){
       setSubmitting(true);setStage('uploading');setStartedAt(Date.now());
@@ -809,7 +796,6 @@ function InvestigatePage() {
         onSaved: (slotId) => {
           if(queued.extraId){setExtraFiles(current=>current.filter(row=>row.id!==queued.extraId));return;}
           setFiles((current) => ({ ...current, [slotId]: null }));
-          setRequestIds((current) => ({ ...current, [slotId]: null }));
         },
       });created.push(...result.created);Object.assign(failed,result.failed);if(Object.keys(result.failed).length){failedFileCount++;if(queued.extraId){const id=queued.extraId;setExtraFileErrors(current=>({...current,[id]:Object.values(result.failed).join(' ')}));}}}
 

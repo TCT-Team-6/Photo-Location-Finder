@@ -278,20 +278,20 @@ paths:
             schema:
               $ref: "#/components/schemas/InvestigationInput"
       responses:
-        "200":
-          description: Existing investigation returned for a replayed client request ID.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Investigation"
         "201":
-          description: Photo analyzed and investigation saved.
+          description: Photo analyzed fresh and investigation saved. Earlier results are never replayed.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Investigation"
         "400":
           description: Invalid investigation data or unsupported image.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "409":
+          description: The client request ID was already used. Submit a new request ID to run a fresh analysis.
           content:
             application/json:
               schema:

@@ -6,7 +6,6 @@ export type IntakeStatus = "ready" | "uploading" | "analyzing" | "saved" | "erro
 export type IntakeItem = {
   id: string;
   file: File;
-  requestId: string;
   kind: "image" | "video";
   status: IntakeStatus;
   error?: string;
@@ -40,7 +39,7 @@ export function planSelection(
       note(file, `You can add up to ${MAX_ORIGINAL_PHOTOS} photos at a time.`);
       continue;
     }
-    items.push({ id: makeId(), file, requestId: makeId(), kind: result.kind, status: "ready" });
+    items.push({ id: makeId(), file, kind: result.kind, status: "ready" });
   }
   return { items, errors };
 }
@@ -57,11 +56,11 @@ export type RunItemDeps = {
   signal?: AbortSignal;
 };
 
-/** Uploads and analyzes one item. Reuses the item's stable requestId so retries never duplicate it. */
+/** Uploads and analyzes one item. Each run, including a retry, requests a fresh analysis. */
 export async function runIntakeItem(item: IntakeItem, deps: RunItemDeps): Promise<Pick<IntakeItem, "status" | "error" | "savedId" | "analysisStatus">> {
   let analysisStatus: Investigation["status"];
   const { created, failed } = await processInvestigationPhotoUploads({
-    selected: [{ slot: originalSlot, file: item.file, requestId: item.requestId }],
+    selected: [{ slot: originalSlot, file: item.file }],
     title: deps.title,
     context: deps.context,
     apiKey: deps.apiKey,
