@@ -34,7 +34,9 @@ app.use(
 );
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 app.use(cors({ credentials: true, origin: true }));
-app.use(express.json());
+// Guest routes parse their own (larger) bodies; guests send their stored case with each request.
+const jsonBody = express.json();
+app.use((req, res, next) => (req.path.startsWith("/api/guest/") ? next() : jsonBody(req, res, next)));
 app.use(express.urlencoded({ extended: true }));
 
 app.use(

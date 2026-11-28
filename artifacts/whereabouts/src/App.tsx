@@ -75,6 +75,7 @@ import {OperatorAvatar} from '@/components/operator-avatar';
 import {SafeRequestError} from '@/components/safe-request-error';
 import {DeskFilterKeys,PhysicalSwitch,ShutterButton,SwatchBook} from '@/components/physical-controls';
 import {ReportChip,ReportOperationProvider,useReportOperation} from '@/components/report-operation';
+import { GuestSessionProvider, SignedInOrGuest, SignedOutVisitor, StartAsGuestButton, useGuestSession } from '@/components/guest-session';
 import {deskMatchesFilter} from '@/lib/desk-filters';
 import {constrainLibrarySearch,LIBRARY_SEARCH_MAX_LENGTH} from '@/lib/library-search';
 import './styles/physical-desk.css';
@@ -213,7 +214,7 @@ function ActionLink({ href, children, secondary = false, testId }: { href: strin
 }
 
 function HomeRedirect() {
-  return <><Show when="signed-in"><Redirect to="/user-portal" /></Show><Show when="signed-out"><LandingPage /></Show></>;
+  return <><SignedInOrGuest><Redirect to="/user-portal" /></SignedInOrGuest><SignedOutVisitor><LandingPage /></SignedOutVisitor></>;
 }
 
 function LandingPage() {
@@ -227,6 +228,7 @@ function LandingPage() {
           <a href="#methods" className="wa-home-section-link px-3 text-xs font-semibold" data-testid="link-home-methods">The method</a>
           <a href="#pipeline" className="wa-home-section-link px-3 text-xs font-semibold" data-testid="link-home-pipeline">The pipeline</a>
           <Link href="/sign-in" data-testid="link-sign-in" className="hidden rounded-full px-5 py-3 text-sm font-semibold text-[#385e51] transition hover:bg-[#e8e4d8] sm:inline-flex">Sign in</Link>
+          <StartAsGuestButton testId="button-start-guest" className="hidden rounded-full border border-[#d8d1c2] px-5 py-3 text-sm font-semibold text-[#385e51] transition hover:bg-[#e8e4d8] disabled:opacity-60 sm:inline-flex" />
           <ActionLink href="/start" testId="link-get-started">Open workspace <ArrowRight size={16} /></ActionLink>
         </nav>
       </header>
@@ -319,7 +321,7 @@ function LandingPage() {
       <footer className="flex flex-col items-center justify-between gap-4 bg-[#263d36] px-6 py-6 text-[#c1cbbd] md:flex-row md:px-12">
         <Mark inverse />
         <p className="font-data text-[9px] uppercase tracking-[.16em]">Whereabouts · observe carefully / review independently · private by default</p>
-        <Link href="/sign-in" data-testid="link-footer-sign-in" className="text-xs text-[#e4e8dc] hover:text-[#d78b5a]">Sign in</Link>
+        <span className="flex items-center gap-4"><Link href="/sign-in" data-testid="link-footer-sign-in" className="text-xs text-[#e4e8dc] hover:text-[#d78b5a]">Sign in</Link><StartAsGuestButton testId="button-footer-start-guest" className="text-xs text-[#e4e8dc] underline underline-offset-4 hover:text-[#d78b5a]" /></span>
       </footer>
     </main>
   );
@@ -335,10 +337,14 @@ function SignInPage() {
         <div className="relative"><p className="font-data text-[10px] uppercase tracking-[.2em]">The private field notebook</p><DeskHeadline className="mt-7 text-6xl">Pick up the trail.</DeskHeadline><p className="mt-6 max-w-sm">Your saved photographs, observations, and likely places are waiting where you left them.</p></div>
         <div className="relative border-t border-[#5c7465] pt-5 font-data text-[9px] uppercase tracking-[.17em] text-[#a8b8a9]">INDEX 001 — personal archive</div>
       </div>
-      <div className="flex min-h-[690px] items-center justify-center px-4 py-12 sm:px-10"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /></div>
+      <div className="flex min-h-[690px] items-center justify-center px-4 py-12 sm:px-10"><div className="flex flex-col items-center gap-4"><SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} /><GuestOption /></div></div>
     </div>
     <p className="mt-6 text-center font-data text-[9px] uppercase tracking-[.14em] text-[#849087]">Private by default · your photographs stay yours</p>
   </div>;
+}
+
+function GuestOption() {
+  return <div className="text-center"><StartAsGuestButton testId="button-auth-start-guest" className="inline-flex min-h-11 items-center rounded-full border border-[#d8d1c2] bg-[#fbf9f3] px-6 text-sm font-semibold text-[#385e51] transition hover:bg-[#e8e4d8] disabled:opacity-60">Start as guest instead</StartAsGuestButton><p className="mt-2 max-w-[300px] text-[11px] leading-4 text-[#718078]">Every feature, no account. Saved in this browser on this device only.</p></div>;
 }
 
 function SignUpPage() {
@@ -353,7 +359,7 @@ function SignUpPage() {
           {['Image', 'Clues', 'Places'].map((item, i) => <div key={item} className="border-t border-[#5c7465] pt-3"><span className="font-data text-[9px] text-[#d78b5a]">0{i + 1}</span><p className="mt-2 font-editorial text-lg">{item}</p></div>)}
         </div>
       </div>
-      <div className="flex min-h-[730px] items-center justify-center px-4 py-12 sm:px-10"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /></div>
+      <div className="flex min-h-[730px] items-center justify-center px-4 py-12 sm:px-10"><div className="flex flex-col items-center gap-4"><SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} /><GuestOption /></div></div>
     </div>
     <p className="mt-6 text-center font-data text-[9px] uppercase tracking-[.14em] text-[#849087]">A private archive for the places that stay with you</p>
   </div>;
@@ -365,12 +371,15 @@ function ClerkQueryClientCacheInvalidator() {
   const { setApiKey } = useApiKey();
   const { reset: resetGuideDraft } = useGuideDraft();
   const resetDraftRef = useRef(resetGuideDraft);
+  const guest = useGuestSession(), guestRef = useRef(guest); guestRef.current = guest;
   const operation=useReportOperation(),resetOperation=useRef(operation.reset);resetOperation.current=operation.reset;
   resetDraftRef.current = resetGuideDraft;
   useEffect(() => {
     let prior: string | null | undefined;
     return addListener(({ user }) => {
       const current = user?.id ?? null;
+      // Signing in ends guest mode; guest records stay on this device.
+      if (current && guestRef.current.isGuest) void guestRef.current.exit();
       if (prior !== undefined && prior !== current) {
         client.clear();
         resetOperation.current();
@@ -424,7 +433,7 @@ function ClerkProviderWithRoutes() {
 }
 
 function Protected({ children }: { children: ReactNode }) {
-  return <><Show when="signed-in">{children}</Show><Show when="signed-out"><Redirect to="/" /></Show></>;
+  return <><SignedInOrGuest>{children}</SignedInOrGuest><SignedOutVisitor><Redirect to="/" /></SignedOutVisitor></>;
 }
 
 function PortalRoute() { return <Protected><AppShell><DashboardPage /></AppShell></Protected>; }
@@ -436,7 +445,8 @@ function PersistentInvestigation(){
   // Start a blank form once every selected report has saved. Partial failures keep files and notes for retry.
   const phase=useReportOperation().state.phase,[formGeneration,setFormGeneration]=useState(0);
   useEffect(()=>{if(phase==='completed')setFormGeneration(current=>current+1);},[phase]);
-  return <Show when="signed-in"><div hidden={location!=='/investigate'} data-report-background><AppShell><InvestigatePage key={`${user?.id}:${formGeneration}`}/></AppShell></div></Show>;
+  const{isGuest}=useGuestSession();
+  return <SignedInOrGuest><div hidden={location!=='/investigate'} data-report-background><AppShell><InvestigatePage key={`${isGuest?'guest':user?.id}:${formGeneration}`}/></AppShell></div></SignedInOrGuest>;
 }
 function GuideStartRoute() { return <Protected><AppShell><GuideStartPage /></AppShell></Protected>; }
 function GuideCaseRoute() { return <Protected><AppShell><GuideCasePage /></AppShell></Protected>; }
@@ -451,7 +461,7 @@ function DetailRoute() { return <Protected><AppShell><InvestigationPage /></AppS
 function LeadLocationRoute() { return <Protected><AppShell><LeadLocationPage /></AppShell></Protected>; }
 
 function StartSearchRoute() {
-  return <><Show when="signed-in"><Protected><AppShell><div className="fd-guide-start max-w-3xl"><GuideEntry signedIn tone="panel" /></div></AppShell></Protected></Show><Show when="signed-out"><main className="fd-start min-h-[100dvh] px-5 py-6 md:px-12"><div className="mx-auto max-w-6xl"><header className="mb-6 flex items-center justify-between"><Mark /><Link href="/demo" className="inline-flex min-h-11 items-center text-sm font-semibold" data-testid="link-start-see-samples">See sample cases</Link></header><DeskRuler/><div className="py-10"><FieldSheet code="05 / AI GUIDE"><div className="max-w-3xl"><GuideEntry signedIn={false}/></div></FieldSheet></div></div></main></Show></>;
+  return <><SignedInOrGuest><Protected><AppShell><div className="fd-guide-start max-w-3xl"><GuideEntry signedIn tone="panel" /></div></AppShell></Protected></SignedInOrGuest><SignedOutVisitor><main className="fd-start min-h-[100dvh] px-5 py-6 md:px-12"><div className="mx-auto max-w-6xl"><header className="mb-6 flex items-center justify-between"><Mark /><Link href="/demo" className="inline-flex min-h-11 items-center text-sm font-semibold" data-testid="link-start-see-samples">See sample cases</Link></header><DeskRuler/><div className="py-10"><FieldSheet code="05 / AI GUIDE"><div className="max-w-3xl"><GuideEntry signedIn={false}/></div></FieldSheet></div></div></main></SignedOutVisitor></>;
 }
 
 function DemoRoute() { return <DemoExperience />; }
@@ -460,14 +470,17 @@ function AppShell({ children }: { children: ReactNode }) {
   const [mobileNav, setMobileNav] = useState(false);
   const { user } = useUser();
   const { signOut } = useClerk();
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
+  const guest = useGuestSession();
+  const leave = () => guest.isGuest ? guest.exit().then(() => navigate('/')) : signOut({ redirectUrl: basePath || '/' });
+  const leaveLabel = guest.isGuest ? 'Exit guest mode' : 'Sign out';
   const [profileName, setProfileName] = useState('');
   const [profileStatus, setProfileStatus] = useState('');
   useEffect(() => {
     const value = user?.unsafeMetadata?.whereaboutsDisplayName;
     setProfileName(typeof value === 'string' ? value : user?.firstName || '');
   }, [user?.id, user?.unsafeMetadata?.whereaboutsDisplayName, user?.firstName]);
-  const firstName = profileName || user?.firstName || 'Field researcher';
+  const firstName = guest.isGuest ? 'Guest' : profileName || user?.firstName || 'Field researcher';
   const initials = `${user?.firstName?.[0] || 'F'}${user?.lastName?.[0] || ''}`;
   const navLinks = [
     { href: '/user-portal', label: 'Overview', icon: <Compass size={17} /> },
@@ -486,7 +499,10 @@ function AppShell({ children }: { children: ReactNode }) {
       <FieldIndex items={deskLinks.map(item=>({...item,testId:`nav-desk-${item.id}`}))} location={location} start={6} label="Image investigation desks"/>
       <div className="mt-5"><FieldIndex items={[{href:'/settings',label:'Settings',testId:'nav-settings'}]} location={location} start={9}/></div>
       <div className="mt-auto">
-        <details className="fd-id-tag relative mb-4">
+        {guest.isGuest ? <div className="fd-id-tag mb-4 flex items-center gap-3 px-2 py-1.5" data-testid="text-guest-identity">
+          <OperatorAvatar accountId="guest" name="Guest"/>
+          <span className="min-w-0 text-left"><span className="block truncate text-sm font-medium">Guest</span><span className="font-data text-[9px] uppercase tracking-[.1em]">Saved on this device only</span></span>
+        </div> : <details className="fd-id-tag relative mb-4">
           <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-white/5" data-testid="button-account-profile">
             <OperatorAvatar accountId={user?.id} imageUrl={user?.hasImage?user.imageUrl:undefined} name={firstName||initials}/>
             <span className="min-w-0 text-left"><span className="block truncate text-sm font-medium">{firstName}</span><span className="font-data text-[9px] uppercase tracking-[.1em]">OPERATOR 001</span></span>
@@ -498,15 +514,15 @@ function AppShell({ children }: { children: ReactNode }) {
             <button type="submit" className="mt-2 w-full rounded-lg bg-[#385e51] py-2 text-xs font-semibold text-white">Save username</button>
             {profileStatus && <p role="status" className="mt-2 text-[10px]">{profileStatus}</p>}
           </form>
-        </details>
-        <button type="button" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="button-sign-out" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#c1cdbf] transition hover:bg-white/5 hover:text-white"><LogOut size={16} />Sign out</button>
+        </details>}
+        <button type="button" onClick={leave} data-testid="button-sign-out" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#c1cdbf] transition hover:bg-white/5 hover:text-white"><LogOut size={16} />{leaveLabel}</button>
       </div>
     </aside>
     <div className="wa-workspace min-w-0 flex-1">
       <header className="wa-topbar sticky top-0 z-20 flex items-center justify-between border-b border-[#d8d1c2] px-5 md:px-8">
         <div className="flex items-center gap-3 md:hidden"><button type="button" onClick={() => setMobileNav(!mobileNav)} aria-label="Toggle navigation" aria-expanded={mobileNav} data-testid="button-toggle-navigation" className="grid h-11 w-11 place-items-center rounded-full border border-[#d8d1c2]"><Menu size={18} /></button><Mark /></div>
         <div className="wa-topbar-label hidden items-center gap-2 font-data text-[10px] uppercase md:flex"><Crosshair size={14} />WHEREABOUTS <span aria-hidden="true">/</span> {location==='/settings'?'SETTINGS':navLinks.find((item) => location === item.href)?.label ?? deskLinks.find((item) => location === item.href)?.label ?? 'Case workspace'}</div>
-        <ReportChip/><span className="wa-topbar-label hidden items-center gap-2 font-data text-[10px] uppercase sm:inline-flex"><ShieldCheck size={13} />Private workspace</span>
+        <ReportChip/><span className="wa-topbar-label hidden items-center gap-2 font-data text-[10px] uppercase sm:inline-flex"><ShieldCheck size={13} />{guest.isGuest ? <span data-testid="badge-guest-mode">Guest · saved on this device only</span> : 'Private workspace'}</span>
       </header>
       <DeskRuler/>
       {mobileNav && <div className="fixed inset-0 z-30 bg-[#182b25]/35 md:hidden" onClick={() => setMobileNav(false)} onKeyDown={(event) => { if (event.key === 'Escape') setMobileNav(false); }}>
@@ -516,7 +532,7 @@ function AppShell({ children }: { children: ReactNode }) {
           <p className="mb-2 mt-6 px-3 font-data text-[9px] uppercase tracking-[.2em] text-[#9aaf9d]">Field desks</p>
           <FieldIndex items={deskLinks.map(item=>({...item,testId:`mobile-nav-desk-${item.id}`}))} location={location} start={6} onNavigate={()=>setMobileNav(false)}/>
           <FieldIndex items={[{href:'/settings',label:'Settings',testId:'mobile-nav-settings'}]} location={location} start={9} onNavigate={()=>setMobileNav(false)}/>
-          <button type="button" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="mobile-sign-out" className="mt-7 flex items-center gap-3 border-t border-[#52695d] px-3 pt-5 text-sm text-[#d0d9ce]"><LogOut size={16} />Sign out</button>
+          <button type="button" onClick={leave} data-testid="mobile-sign-out" className="mt-7 flex items-center gap-3 border-t border-[#52695d] px-3 pt-5 text-sm text-[#d0d9ce]"><LogOut size={16} />{leaveLabel}</button>
         </nav>
       </div>}
       <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-8 md:px-8 md:pt-9"><FieldSheet code={`${String([...navLinks,...deskLinks,{href:'/settings'}].findIndex(item=>item.href===location)+1||10).padStart(2,'0')} / FIELD DESK`}><ErrorBoundary resetKey={location}>{children}</ErrorBoundary></FieldSheet></main>
@@ -1261,6 +1277,25 @@ function visualCluesOverlap(clue: { label: string; observation: string; signific
   return text.includes(candidate) || candidate.split(/\s+/).filter((word) => word.length > 3 && text.includes(word)).length >= Math.max(1, Math.ceil(candidate.split(/\s+/).filter((word) => word.length > 3).length * 0.6));
 }
 
+function GuestDataSettings() {
+  const guest = useGuestSession();
+  const [, navigate] = useLocation();
+  const [confirming, setConfirming] = useState(false);
+  const [status, setStatus] = useState('');
+  if (!guest.isGuest) return null;
+  return <section className="fd-preference-section mt-8" data-testid="section-guest-data">
+    <h2 className="font-editorial text-2xl">Guest data</h2>
+    <p className="mt-2 max-w-xl text-sm leading-6 text-[#465c50]">You're using Whereabouts as a guest. Your investigations, cases, and photos are saved in this browser on this device only. Clearing site data or using another browser will not bring them back, and they are not moved into an account when you sign in.</p>
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      {!confirming ? <button type="button" onClick={() => setConfirming(true)} data-testid="button-delete-guest-data" className="inline-flex min-h-11 items-center rounded-full border border-[#c9a497] px-5 text-sm font-semibold text-[#9d5846] hover:bg-[#f7eae4]">Delete guest data</button>
+        : <><span className="text-sm text-[#9d5846]">Permanently delete every guest investigation, case, and photo on this device?</span>
+          <button type="button" data-testid="button-confirm-delete-guest-data" className="inline-flex min-h-11 items-center rounded-full bg-[#9d5846] px-5 text-sm font-semibold text-white" onClick={async () => { try { await guest.exit({ deleteData: true }); navigate('/'); } catch { setStatus('Guest data could not be deleted. Please try again.'); } }}>Delete everything</button>
+          <button type="button" onClick={() => setConfirming(false)} className="inline-flex min-h-11 items-center rounded-full border border-[#d8d1c2] px-5 text-sm font-semibold">Keep it</button></>}
+    </div>
+    {status && <p role="alert" className="mt-2 text-xs text-[#9d5846]">{status}</p>}
+  </section>;
+}
+
 function SettingsPage() {
   const { preferences, setPreferences } = usePreferences();
   const { apiKey, setApiKey } = useApiKey();
@@ -1273,6 +1308,7 @@ function SettingsPage() {
     <PageEyebrow>PREFERENCES</PageEyebrow>
     <DeskHeadline className="mt-3 text-5xl">Settings</DeskHeadline>
     <p className="mt-3 text-sm text-[#718078]">Make the desk your own.<HelpNote>Adjust how Whereabouts looks and reads on this device.</HelpNote></p>
+    <GuestDataSettings/>
     <section className="fd-preference-section mt-8">
       <h2 className="font-editorial text-2xl">Color theme</h2>
       <SwatchBook themes={[
@@ -1341,7 +1377,7 @@ function App() {
         <FieldDeskFilingNotice/>
         <TooltipProvider>
           <WouterRouter base={basePath}>
-            <PhysicalWorkspace><ReportOperationProvider><GuideDraftProvider><RoutedErrorBoundary><ClerkProviderWithRoutes /></RoutedErrorBoundary></GuideDraftProvider></ReportOperationProvider></PhysicalWorkspace>
+            <GuestSessionProvider><PhysicalWorkspace><ReportOperationProvider><GuideDraftProvider><RoutedErrorBoundary><ClerkProviderWithRoutes /></RoutedErrorBoundary></GuideDraftProvider></ReportOperationProvider></PhysicalWorkspace></GuestSessionProvider>
           </WouterRouter>
           <Toaster />
         </TooltipProvider>

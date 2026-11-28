@@ -1,5 +1,6 @@
 import type { Investigation } from "@workspace/api-client-react";
 import { isVideoContentType } from "./media-types";
+import { guestInvestigationMediaUrl } from "./guest/guest-mode";
 
 export const VIDEO_PROGRESS_MESSAGE = "Checking key moments in the video… this can take a few minutes.";
 export const POLL_MS = 5000;
@@ -55,7 +56,7 @@ export function embeddedGps(analysis: Investigation["analysis"] | undefined) {
   };
 }
 
-/** The saved media is streamed by the authenticated API (supports Range requests). */
+/** The saved media is streamed by the authenticated API (supports Range requests), or read from this device for guests. */
 export function investigationMediaUrl(id: string): string {
-  return `/api/investigations/${encodeURIComponent(id)}/photo`;
+  return guestInvestigationMediaUrl(id) ?? `/api/investigations/${encodeURIComponent(id)}/photo`;
 }

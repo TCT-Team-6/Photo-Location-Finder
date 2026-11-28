@@ -15,3 +15,4 @@
 - [CARTO access](carto-access.md) — Raster tiles now require a Basemaps key; HTTP success alone cannot verify that geography rendered.
 - [Instrument render perf](instrument-render-perf.md) — Page-switch freezes were 3D setup; share one environment, compile shaders async; keep-alive pages would not help.
 - [Fresh analysis rule](fresh-analysis.md) — Never reuse backend responses; same image or retry always runs a new analysis.
+- [Guest mode](guest-mode.md) — Guest data stays in browser IndexedDB by user choice; guest server routes are stateless and rate-limited.

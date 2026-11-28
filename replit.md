@@ -28,6 +28,8 @@ _Populate as you build — short repo map plus pointers to the source-of-truth f
 
 _Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
 
+- **Guest mode** ("Start as guest"): guests get every feature without an account. Their investigations, cases, leads, and photos live only in the browser's IndexedDB (the user chose this over cookies, which are too small). In guest mode a browser-side layer answers the normal `/api/*` calls from IndexedDB; only analysis, validation, and the AI Guide go to the stateless, rate-limited `/api/guest/*` routes, which never touch the database. Guest data is not moved into an account on sign-in.
+
 ### Demo analytics collector
 
 Whereabouts uses Replit-hosted Project Analytics, not a separately configured
@@ -64,6 +66,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 ## Gotchas
 
 _Populate as you build — sharp edges, "always run X before Y" rules._
+
+- Guest-mode requests to the server must keep default fetch credentials; `credentials: 'omit'` makes the hosting proxy reject them with "Failed to fetch".
+- Any new `/api/*` endpoint also needs a guest-mode handler in `artifacts/whereabouts/src/lib/guest/guest-api.ts`, or guests get a "not available in guest mode" 404.
 
 ## Pointers
 

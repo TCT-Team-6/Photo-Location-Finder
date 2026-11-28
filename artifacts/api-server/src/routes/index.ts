@@ -4,10 +4,13 @@ import investigationsRouter from "./investigations";
 import storageRouter from "./storage";
 import casesRouter from "./cases";
 import guideRouter from "./guide";
+import guestRouter from "./guest";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+// Before the signed-in routers: guest endpoints are unauthenticated and stateless.
+router.use(guestRouter);
 router.use(storageRouter);
 router.use(casesRouter);
 router.use(guideRouter);

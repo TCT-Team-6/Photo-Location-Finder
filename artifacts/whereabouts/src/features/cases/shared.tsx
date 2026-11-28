@@ -5,6 +5,7 @@ import type { CasePhoto } from '@workspace/api-client-react';
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { CropMarks } from '@/components/field-desk';
 import {HelpNote} from '@/components/desk-controls';
+import { guestMediaUrl } from '@/lib/guest/guest-mode';
 
 export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
@@ -16,7 +17,7 @@ export function newId() {
   return crypto.randomUUID();
 }
 export function photoUrl(p: CasePhoto) {
-  return `/api/storage${p.objectPath}`;
+  return guestMediaUrl(p.objectPath) ?? `/api/storage${p.objectPath}`;
 }
 export function errorMessage(e: unknown) {
   if (e && typeof e === 'object') {
