@@ -13,6 +13,8 @@ function setGuestSessionFlag(on: boolean) {
 
 let active: { api: GuestApi; nativeFetch: typeof fetch; urls: Map<string, string> } | null = null;
 const storage: GuestStorage = indexedDbGuestStorage();
+/** On-device guest storage, also read after sign-in to offer moving guest work into the account. */
+export function guestStorage(): GuestStorage { return storage; }
 
 export function isGuestActive(): boolean {
   return active !== null;

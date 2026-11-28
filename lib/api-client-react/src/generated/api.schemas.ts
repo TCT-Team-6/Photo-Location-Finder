@@ -615,6 +615,76 @@ export interface Investigation {
   updatedAt: string;
 }
 
+export type GuestInvestigationImportDesk = typeof GuestInvestigationImportDesk[keyof typeof GuestInvestigationImportDesk];
+
+
+export const GuestInvestigationImportDesk = {
+  original: 'original',
+  recreation: 'recreation',
+  'fake-news': 'fake-news',
+} as const;
+
+export interface GuestInvestigationImport {
+  /**
+     * @maxLength 200
+     * @pattern ^/objects/uploads/[a-f0-9-]+$
+     */
+  objectPath: string;
+  clientRequestId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  originalName: string;
+  /** @maxLength 100 */
+  contentType: string;
+  desk: GuestInvestigationImportDesk;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+  /**
+     * @maxLength 3000
+     * @nullable
+     */
+  context?: string | null;
+  /** @nullable */
+  shotAt?: string | null;
+  /** @maxLength 20000 */
+  summary: string;
+  /** @maxItems 60 */
+  candidates: LocationCandidate[];
+  /** @maxItems 200 */
+  clues: VisualClue[];
+  analysis?: InvestigationAnalysis | null;
+  createdAt: string;
+}
+
+export type GuestCaseLeadImportReviewStatus = typeof GuestCaseLeadImportReviewStatus[keyof typeof GuestCaseLeadImportReviewStatus];
+
+
+export const GuestCaseLeadImportReviewStatus = {
+  'needs-verification': 'needs-verification',
+  relevant: 'relevant',
+  unrelated: 'unrelated',
+} as const;
+
+export interface GuestCaseLeadImport {
+  lead: CaseLeadInput;
+  reviewStatus: GuestCaseLeadImportReviewStatus;
+  createdAt: string;
+}
+
+export interface GuestCaseImport {
+  case: MissingPersonCaseInput;
+  review?: CaseReview;
+  guide?: GuideState;
+  /** @maxItems 500 */
+  leads: GuestCaseLeadImport[];
+  createdAt: string;
+}
+
 export type InvestigationInputContentType = typeof InvestigationInputContentType[keyof typeof InvestigationInputContentType];
 
 

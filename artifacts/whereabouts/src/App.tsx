@@ -75,6 +75,7 @@ import {OperatorAvatar} from '@/components/operator-avatar';
 import {SafeRequestError} from '@/components/safe-request-error';
 import {DeskFilterKeys,PhysicalSwitch,ShutterButton,SwatchBook} from '@/components/physical-controls';
 import {ReportChip,ReportOperationProvider,useReportOperation} from '@/components/report-operation';
+import { GuestImportBanner } from '@/components/guest-import-banner';
 import { GuestSessionProvider, SignedInOrGuest, SignedOutVisitor, StartAsGuestButton, useGuestSession } from '@/components/guest-session';
 import {deskMatchesFilter} from '@/lib/desk-filters';
 import {constrainLibrarySearch,LIBRARY_SEARCH_MAX_LENGTH} from '@/lib/library-search';
@@ -344,6 +345,8 @@ function SignInPage() {
 }
 
 function GuestOption() {
+  const { isGuest } = useGuestSession();
+  if (isGuest) return <p className="max-w-[300px] text-center text-[11px] leading-4 text-[#718078]" data-testid="text-guest-move-hint">After you sign in, you'll be offered to move your guest work into this account.</p>;
   return <div className="text-center"><StartAsGuestButton testId="button-auth-start-guest" className="inline-flex min-h-11 items-center rounded-full border border-[#d8d1c2] bg-[#fbf9f3] px-6 text-sm font-semibold text-[#385e51] transition hover:bg-[#e8e4d8] disabled:opacity-60">Start as guest instead</StartAsGuestButton><p className="mt-2 max-w-[300px] text-[11px] leading-4 text-[#718078]">Every feature, no account. Saved in this browser on this device only.</p></div>;
 }
 
@@ -515,6 +518,7 @@ function AppShell({ children }: { children: ReactNode }) {
             {profileStatus && <p role="status" className="mt-2 text-[10px]">{profileStatus}</p>}
           </form>
         </details>}
+        {guest.isGuest && <Link href="/sign-up" data-testid="link-guest-save-account" className="mb-2 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#e4e8dc] transition hover:bg-white/5 hover:text-white"><ArrowRight size={16} />Save to an account</Link>}
         <button type="button" onClick={leave} data-testid="button-sign-out" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#c1cdbf] transition hover:bg-white/5 hover:text-white"><LogOut size={16} />{leaveLabel}</button>
       </div>
     </aside>
@@ -535,7 +539,7 @@ function AppShell({ children }: { children: ReactNode }) {
           <button type="button" onClick={leave} data-testid="mobile-sign-out" className="mt-7 flex items-center gap-3 border-t border-[#52695d] px-3 pt-5 text-sm text-[#d0d9ce]"><LogOut size={16} />{leaveLabel}</button>
         </nav>
       </div>}
-      <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-8 md:px-8 md:pt-9"><FieldSheet code={`${String([...navLinks,...deskLinks,{href:'/settings'}].findIndex(item=>item.href===location)+1||10).padStart(2,'0')} / FIELD DESK`}><ErrorBoundary resetKey={location}>{children}</ErrorBoundary></FieldSheet></main>
+      <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-8 md:px-8 md:pt-9"><FieldSheet code={`${String([...navLinks,...deskLinks,{href:'/settings'}].findIndex(item=>item.href===location)+1||10).padStart(2,'0')} / FIELD DESK`}><ErrorBoundary resetKey={location}>{!guest.isGuest && <GuestImportBanner/>}{children}</ErrorBoundary></FieldSheet></main>
     </div>
   </div>;
 }
@@ -1285,8 +1289,10 @@ function GuestDataSettings() {
   if (!guest.isGuest) return null;
   return <section className="fd-preference-section mt-8" data-testid="section-guest-data">
     <h2 className="font-editorial text-2xl">Guest data</h2>
-    <p className="mt-2 max-w-xl text-sm leading-6 text-[#465c50]">You're using Whereabouts as a guest. Your investigations, cases, and photos are saved in this browser on this device only. Clearing site data or using another browser will not bring them back, and they are not moved into an account when you sign in.</p>
+    <p className="mt-2 max-w-xl text-sm leading-6 text-[#465c50]">You're using Whereabouts as a guest. Your investigations, cases, and photos are saved in this browser on this device only. Clearing site data or using another browser will not bring them back.</p>
+    <p className="mt-2 max-w-xl text-sm leading-6 text-[#465c50]">To keep them, create an account or sign in on this browser. You'll be offered to move everything into your account.</p>
     <div className="mt-4 flex flex-wrap items-center gap-3">
+      {!confirming && <Link href="/sign-up" data-testid="link-settings-guest-save-account" className="inline-flex min-h-11 items-center rounded-full bg-[#385e51] px-5 text-sm font-semibold text-[#f4f0e6] hover:bg-[#2e5044]">Save to an account</Link>}
       {!confirming ? <button type="button" onClick={() => setConfirming(true)} data-testid="button-delete-guest-data" className="inline-flex min-h-11 items-center rounded-full border border-[#c9a497] px-5 text-sm font-semibold text-[#9d5846] hover:bg-[#f7eae4]">Delete guest data</button>
         : <><span className="text-sm text-[#9d5846]">Permanently delete every guest investigation, case, and photo on this device?</span>
           <button type="button" data-testid="button-confirm-delete-guest-data" className="inline-flex min-h-11 items-center rounded-full bg-[#9d5846] px-5 text-sm font-semibold text-white" onClick={async () => { try { await guest.exit({ deleteData: true }); navigate('/'); } catch { setStatus('Guest data could not be deleted. Please try again.'); } }}>Delete everything</button>

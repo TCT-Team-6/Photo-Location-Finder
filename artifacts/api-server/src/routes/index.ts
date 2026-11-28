@@ -5,6 +5,7 @@ import storageRouter from "./storage";
 import casesRouter from "./cases";
 import guideRouter from "./guide";
 import guestRouter from "./guest";
+import importsRouter from "./imports";
 
 const router: IRouter = Router();
 
@@ -13,6 +14,7 @@ router.use(healthRouter);
 router.use(guestRouter);
 router.use(storageRouter);
 router.use(casesRouter);
+router.use(importsRouter);
 router.use(guideRouter);
 router.use(investigationsRouter);
 

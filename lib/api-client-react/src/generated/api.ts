@@ -25,6 +25,8 @@ import type {
   CaseReviewInput,
   ErrorEnvelope,
   GetLocatorHealth200,
+  GuestCaseImport,
+  GuestInvestigationImport,
   GuideIntakeInput,
   GuidePlan,
   GuidePlanInput,
@@ -68,6 +70,176 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getImportGuestInvestigationUrl = () => {
+
+
+
+
+  return `/api/imports/investigation`
+}
+
+/**
+ * Moves a finished report saved in guest mode into the signed-in account. No analysis runs; the saved report is kept as it was.
+ */
+export const importGuestInvestigation = async (guestInvestigationImport: GuestInvestigationImport, options?: Parameters<typeof customFetch>[1]): Promise<Investigation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Investigation>(getImportGuestInvestigationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(guestInvestigationImport)
+  }
+);}
+
+
+
+
+
+export const getImportGuestInvestigationMutationKey = () => ['importGuestInvestigation'] as const;
+
+export const getImportGuestInvestigationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importGuestInvestigation>>, TError,ImportGuestInvestigationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importGuestInvestigation>>, TError,ImportGuestInvestigationMutationVariables, TContext> => {
+
+const mutationKey = getImportGuestInvestigationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importGuestInvestigation>>, ImportGuestInvestigationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importGuestInvestigation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportGuestInvestigationMutationResult = NonNullable<Awaited<ReturnType<typeof importGuestInvestigation>>>
+    export type ImportGuestInvestigationMutationBody = BodyType<GuestInvestigationImport>
+    export type ImportGuestInvestigationMutationError = ErrorType<unknown>
+    export type ImportGuestInvestigationMutationVariables = {data: BodyType<GuestInvestigationImport>}
+
+    export const useImportGuestInvestigation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importGuestInvestigation>>, TError,ImportGuestInvestigationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof importGuestInvestigation>>,
+        TError,
+        ImportGuestInvestigationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportGuestInvestigationMutationOptions(options));
+    }
+
+export const getImportGuestCaseUrl = () => {
+
+
+
+
+  return `/api/imports/case`
+}
+
+/**
+ * Moves a case saved in guest mode, with its leads, review notes and guide conversation, into the signed-in account.
+ */
+export const importGuestCase = async (guestCaseImport: GuestCaseImport, options?: Parameters<typeof customFetch>[1]): Promise<MissingPersonCase> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MissingPersonCase>(getImportGuestCaseUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(guestCaseImport)
+  }
+);}
+
+
+
+
+
+export const getImportGuestCaseMutationKey = () => ['importGuestCase'] as const;
+
+export const getImportGuestCaseMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importGuestCase>>, TError,ImportGuestCaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importGuestCase>>, TError,ImportGuestCaseMutationVariables, TContext> => {
+
+const mutationKey = getImportGuestCaseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importGuestCase>>, ImportGuestCaseMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importGuestCase(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportGuestCaseMutationResult = NonNullable<Awaited<ReturnType<typeof importGuestCase>>>
+    export type ImportGuestCaseMutationBody = BodyType<GuestCaseImport>
+    export type ImportGuestCaseMutationError = ErrorType<unknown>
+    export type ImportGuestCaseMutationVariables = {data: BodyType<GuestCaseImport>}
+
+    export const useImportGuestCase = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importGuestCase>>, TError,ImportGuestCaseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof importGuestCase>>,
+        TError,
+        ImportGuestCaseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportGuestCaseMutationOptions(options));
+    }
 
 export const getGuideIntakeUrl = () => {
 

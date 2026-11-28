@@ -15,6 +15,38 @@ tags:
   - name: Investigations
     description: Photo location investigations and the user's saved library.
 paths:
+  /imports/investigation:
+    post:
+      operationId: importGuestInvestigation
+      tags: [Investigations]
+      description: Moves a finished report saved in guest mode into the signed-in account. No analysis runs; the saved report is kept as it was.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GuestInvestigationImport" }
+      responses:
+        "201":
+          description: Report saved to the account, or the earlier move of the same report returned.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Investigation" }
+  /imports/case:
+    post:
+      operationId: importGuestCase
+      tags: [Cases]
+      description: Moves a case saved in guest mode, with its leads, review notes and guide conversation, into the signed-in account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GuestCaseImport" }
+      responses:
+        "201":
+          description: Case saved to the account, or the earlier move of the same case returned.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MissingPersonCase" }
   /guide/intake:
     post:
       operationId: guideIntake
@@ -958,6 +990,51 @@ components:
         updatedAt:
           type: string
           format: date-time
+    GuestInvestigationImport:
+      type: object
+      required: [objectPath, clientRequestId, originalName, contentType, desk, title, summary, candidates, clues, createdAt]
+      properties:
+        objectPath: { type: string, pattern: "^/objects/uploads/[a-f0-9-]+$", maxLength: 200 }
+        clientRequestId: { type: string, format: uuid }
+        originalName: { type: string, minLength: 1, maxLength: 255 }
+        contentType: { type: string, maxLength: 100 }
+        desk: { type: string, enum: [original, recreation, fake-news] }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        context: { type: ["string", "null"], maxLength: 3000 }
+        shotAt: { type: ["string", "null"], format: date }
+        summary: { type: string, maxLength: 20000 }
+        candidates:
+          type: array
+          maxItems: 60
+          items: { $ref: "#/components/schemas/LocationCandidate" }
+        clues:
+          type: array
+          maxItems: 200
+          items: { $ref: "#/components/schemas/VisualClue" }
+        analysis:
+          anyOf:
+            - $ref: "#/components/schemas/InvestigationAnalysis"
+            - { type: "null" }
+        createdAt: { type: string, format: date-time }
+    GuestCaseLeadImport:
+      type: object
+      required: [lead, reviewStatus, createdAt]
+      properties:
+        lead: { $ref: "#/components/schemas/CaseLeadInput" }
+        reviewStatus: { type: string, enum: [needs-verification, relevant, unrelated] }
+        createdAt: { type: string, format: date-time }
+    GuestCaseImport:
+      type: object
+      required: [case, leads, createdAt]
+      properties:
+        case: { $ref: "#/components/schemas/MissingPersonCaseInput" }
+        review: { $ref: "#/components/schemas/CaseReview" }
+        guide: { $ref: "#/components/schemas/GuideState" }
+        leads:
+          type: array
+          maxItems: 500
+          items: { $ref: "#/components/schemas/GuestCaseLeadImport" }
+        createdAt: { type: string, format: date-time }
     InvestigationInput:
       type: object
       required: [objectPath, originalName, contentType, desk, clientRequestId]

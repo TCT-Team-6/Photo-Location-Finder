@@ -8,6 +8,695 @@
 import * as zod from 'zod';
 
 
+/**
+ * Moves a finished report saved in guest mode into the signed-in account. No analysis runs; the saved report is kept as it was.
+ */
+export const importGuestInvestigationBodyObjectPathMax = 200;
+
+
+export const importGuestInvestigationBodyObjectPathRegExp = new RegExp('^/objects/uploads/[a-f0-9-]+$');
+export const importGuestInvestigationBodyOriginalNameMax = 255;
+
+export const importGuestInvestigationBodyContentTypeMax = 100;
+
+export const importGuestInvestigationBodyTitleMax = 120;
+
+export const importGuestInvestigationBodyContextMax = 3000;
+
+export const importGuestInvestigationBodySummaryMax = 20000;
+
+export const importGuestInvestigationBodyCandidatesItemConfidenceMin = 0;
+export const importGuestInvestigationBodyCandidatesItemConfidenceMax = 1;
+
+export const importGuestInvestigationBodyCandidatesMax = 60;
+
+export const importGuestInvestigationBodyCluesMax = 200;
+
+export const importGuestInvestigationBodyAnalysisOneVideoDurationSMin = 0;
+
+export const importGuestInvestigationBodyAnalysisOneVideoFpsMin = 0;
+
+export const importGuestInvestigationBodyAnalysisOneVideoFramesAnalyzedMin = 0;
+
+export const importGuestInvestigationBodyAnalysisOneVideoEmbeddedGpsLatitudeMin = -90;
+export const importGuestInvestigationBodyAnalysisOneVideoEmbeddedGpsLatitudeMax = 90;
+
+export const importGuestInvestigationBodyAnalysisOneVideoEmbeddedGpsLongitudeMin = -180;
+export const importGuestInvestigationBodyAnalysisOneVideoEmbeddedGpsLongitudeMax = 180;
+
+export const importGuestInvestigationBodyAnalysisOneContributingFramesItemIndexMin = 0;
+
+export const importGuestInvestigationBodyAnalysisOneContributingFramesItemTimestampSMin = 0;
+
+export const importGuestInvestigationBodyAnalysisOneContributingFramesItemCandidatesItemMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneContributingFramesItemCandidatesMax = 10;
+
+export const importGuestInvestigationBodyAnalysisOneContributingFramesMax = 10;
+
+export const importGuestInvestigationBodyAnalysisOneLatitudeMin = -90;
+export const importGuestInvestigationBodyAnalysisOneLatitudeMax = 90;
+
+export const importGuestInvestigationBodyAnalysisOneLongitudeMin = -180;
+export const importGuestInvestigationBodyAnalysisOneLongitudeMax = 180;
+
+export const importGuestInvestigationBodyAnalysisOneMapUrlMax = 2000;
+
+export const importGuestInvestigationBodyAnalysisOneAddressMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneConfidenceMin = 0;
+export const importGuestInvestigationBodyAnalysisOneConfidenceMax = 1;
+
+export const importGuestInvestigationBodyAnalysisOneSourceMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneVerifiedMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneWarningMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneDefinedRadiusKmMin = 0;
+
+export const importGuestInvestigationBodyAnalysisOnePrecisionMMin = 0;
+
+
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemNameMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemCountryMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemLatitudeMin = -90;
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemLatitudeMax = 90;
+
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemLongitudeMin = -180;
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemLongitudeMax = 180;
+
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemSearchRadiusKmMin = 0;
+
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemScoreMin = 0;
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemScoreMax = 1;
+
+export const importGuestInvestigationBodyAnalysisOneSearchAreasItemMapStatusMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneSearchAreasMax = 10;
+
+export const importGuestInvestigationBodyAnalysisOneRejectedItemNameMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneRejectedItemReasonMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneRejectedMax = 10;
+
+export const importGuestInvestigationBodyAnalysisOneNearbyPlacesItemTitleMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneNearbyPlacesItemDistanceKmMin = 0;
+
+export const importGuestInvestigationBodyAnalysisOneNearbyPlacesMax = 10;
+
+export const importGuestInvestigationBodyAnalysisOneForensicsAuthenticityMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneForensicsNotesItemMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneForensicsNotesMax = 10;
+
+export const importGuestInvestigationBodyAnalysisOneReasoningTraceItemStageMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneReasoningTraceItemDetailsItemMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneReasoningTraceItemDetailsMax = 10;
+
+export const importGuestInvestigationBodyAnalysisOneReasoningTraceItemStepMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneReasoningTraceItemDetailMax = 1200;
+
+export const importGuestInvestigationBodyAnalysisOneReasoningTraceMax = 10;
+
+export const importGuestInvestigationBodyAnalysisOneDetailsExifTimestampMax = 1200;
+
+
+
+export const ImportGuestInvestigationBody = zod.object({
+  "objectPath": zod.string().max(importGuestInvestigationBodyObjectPathMax).regex(importGuestInvestigationBodyObjectPathRegExp),
+  "clientRequestId": zod.uuid(),
+  "originalName": zod.string().min(1).max(importGuestInvestigationBodyOriginalNameMax),
+  "contentType": zod.string().max(importGuestInvestigationBodyContentTypeMax),
+  "desk": zod.enum(['original', 'recreation', 'fake-news']),
+  "title": zod.string().min(1).max(importGuestInvestigationBodyTitleMax),
+  "context": zod.string().max(importGuestInvestigationBodyContextMax).nullish(),
+  "shotAt": zod.coerce.date().nullish(),
+  "summary": zod.string().max(importGuestInvestigationBodySummaryMax),
+  "candidates": zod.array(zod.object({
+  "place": zod.string(),
+  "region": zod.string().nullable(),
+  "country": zod.string().nullable(),
+  "confidence": zod.number().min(importGuestInvestigationBodyCandidatesItemConfidenceMin).max(importGuestInvestigationBodyCandidatesItemConfidenceMax),
+  "rationale": zod.string(),
+  "clues": zod.array(zod.string()),
+  "mapsUrl": zod.url(),
+  "photoReferences": zod.array(zod.object({
+  "imageUrl": zod.url(),
+  "thumbnailUrl": zod.url().nullish(),
+  "sourceUrl": zod.url(),
+  "caption": zod.string().nullish()
+})).optional(),
+  "photoSearchStatus": zod.enum(['found', 'no_results', 'unavailable']).optional()
+})).max(importGuestInvestigationBodyCandidatesMax),
+  "clues": zod.array(zod.object({
+  "label": zod.string(),
+  "observation": zod.string(),
+  "significance": zod.string()
+})).max(importGuestInvestigationBodyCluesMax),
+  "analysis": zod.union([zod.object({
+  "media_type": zod.enum(['video', 'image']).optional(),
+  "video": zod.object({
+  "duration_s": zod.number().min(importGuestInvestigationBodyAnalysisOneVideoDurationSMin).optional(),
+  "fps": zod.number().min(importGuestInvestigationBodyAnalysisOneVideoFpsMin).optional(),
+  "frames_analyzed": zod.int().min(importGuestInvestigationBodyAnalysisOneVideoFramesAnalyzedMin).optional(),
+  "embedded_gps": zod.object({
+  "latitude": zod.number().min(importGuestInvestigationBodyAnalysisOneVideoEmbeddedGpsLatitudeMin).max(importGuestInvestigationBodyAnalysisOneVideoEmbeddedGpsLatitudeMax),
+  "longitude": zod.number().min(importGuestInvestigationBodyAnalysisOneVideoEmbeddedGpsLongitudeMin).max(importGuestInvestigationBodyAnalysisOneVideoEmbeddedGpsLongitudeMax)
+}).optional()
+}).optional(),
+  "contributing_frames": zod.array(zod.object({
+  "index": zod.int().min(importGuestInvestigationBodyAnalysisOneContributingFramesItemIndexMin).optional(),
+  "timestamp_s": zod.number().min(importGuestInvestigationBodyAnalysisOneContributingFramesItemTimestampSMin).optional(),
+  "candidates": zod.array(zod.string().max(importGuestInvestigationBodyAnalysisOneContributingFramesItemCandidatesItemMax)).max(importGuestInvestigationBodyAnalysisOneContributingFramesItemCandidatesMax).optional(),
+  "clues_found": zod.boolean().optional()
+})).max(importGuestInvestigationBodyAnalysisOneContributingFramesMax).optional(),
+  "latitude": zod.number().min(importGuestInvestigationBodyAnalysisOneLatitudeMin).max(importGuestInvestigationBodyAnalysisOneLatitudeMax).optional(),
+  "longitude": zod.number().min(importGuestInvestigationBodyAnalysisOneLongitudeMin).max(importGuestInvestigationBodyAnalysisOneLongitudeMax).optional(),
+  "map_url": zod.url().max(importGuestInvestigationBodyAnalysisOneMapUrlMax).optional(),
+  "address": zod.string().max(importGuestInvestigationBodyAnalysisOneAddressMax).optional(),
+  "confidence": zod.number().min(importGuestInvestigationBodyAnalysisOneConfidenceMin).max(importGuestInvestigationBodyAnalysisOneConfidenceMax).optional(),
+  "source": zod.string().max(importGuestInvestigationBodyAnalysisOneSourceMax).optional(),
+  "verified": zod.string().max(importGuestInvestigationBodyAnalysisOneVerifiedMax).optional(),
+  "warning": zod.string().max(importGuestInvestigationBodyAnalysisOneWarningMax).optional(),
+  "meets_defined_radius": zod.boolean().optional(),
+  "defined_radius_km": zod.number().min(importGuestInvestigationBodyAnalysisOneDefinedRadiusKmMin).optional(),
+  "precision_m": zod.number().min(importGuestInvestigationBodyAnalysisOnePrecisionMMin).optional(),
+  "elevation_m": zod.number().optional(),
+  "search_areas": zod.array(zod.object({
+  "rank": zod.int().min(1).optional(),
+  "name": zod.string().max(importGuestInvestigationBodyAnalysisOneSearchAreasItemNameMax).optional(),
+  "country": zod.string().max(importGuestInvestigationBodyAnalysisOneSearchAreasItemCountryMax).optional(),
+  "latitude": zod.number().min(importGuestInvestigationBodyAnalysisOneSearchAreasItemLatitudeMin).max(importGuestInvestigationBodyAnalysisOneSearchAreasItemLatitudeMax).optional(),
+  "longitude": zod.number().min(importGuestInvestigationBodyAnalysisOneSearchAreasItemLongitudeMin).max(importGuestInvestigationBodyAnalysisOneSearchAreasItemLongitudeMax).optional(),
+  "search_radius_km": zod.number().min(importGuestInvestigationBodyAnalysisOneSearchAreasItemSearchRadiusKmMin).optional(),
+  "score": zod.number().min(importGuestInvestigationBodyAnalysisOneSearchAreasItemScoreMin).max(importGuestInvestigationBodyAnalysisOneSearchAreasItemScoreMax).optional(),
+  "map_status": zod.string().max(importGuestInvestigationBodyAnalysisOneSearchAreasItemMapStatusMax).optional()
+})).max(importGuestInvestigationBodyAnalysisOneSearchAreasMax).optional(),
+  "rejected": zod.array(zod.object({
+  "name": zod.string().max(importGuestInvestigationBodyAnalysisOneRejectedItemNameMax).optional(),
+  "reason": zod.string().max(importGuestInvestigationBodyAnalysisOneRejectedItemReasonMax).optional()
+})).max(importGuestInvestigationBodyAnalysisOneRejectedMax).optional(),
+  "nearby_places": zod.array(zod.object({
+  "title": zod.string().max(importGuestInvestigationBodyAnalysisOneNearbyPlacesItemTitleMax).optional(),
+  "distance_km": zod.number().min(importGuestInvestigationBodyAnalysisOneNearbyPlacesItemDistanceKmMin).optional()
+})).max(importGuestInvestigationBodyAnalysisOneNearbyPlacesMax).optional(),
+  "forensics": zod.object({
+  "has_gps": zod.boolean().optional(),
+  "authenticity": zod.string().max(importGuestInvestigationBodyAnalysisOneForensicsAuthenticityMax).optional(),
+  "edited": zod.boolean().optional(),
+  "is_screenshot": zod.boolean().optional(),
+  "metadata_stripped": zod.boolean().optional(),
+  "notes": zod.array(zod.string().max(importGuestInvestigationBodyAnalysisOneForensicsNotesItemMax)).max(importGuestInvestigationBodyAnalysisOneForensicsNotesMax).optional()
+}).optional(),
+  "reasoning_trace": zod.array(zod.object({
+  "stage": zod.string().max(importGuestInvestigationBodyAnalysisOneReasoningTraceItemStageMax).optional(),
+  "details": zod.array(zod.string().max(importGuestInvestigationBodyAnalysisOneReasoningTraceItemDetailsItemMax)).max(importGuestInvestigationBodyAnalysisOneReasoningTraceItemDetailsMax).optional(),
+  "step": zod.string().max(importGuestInvestigationBodyAnalysisOneReasoningTraceItemStepMax).optional(),
+  "detail": zod.string().max(importGuestInvestigationBodyAnalysisOneReasoningTraceItemDetailMax).optional()
+})).max(importGuestInvestigationBodyAnalysisOneReasoningTraceMax).optional(),
+  "details": zod.object({
+  "exif": zod.object({
+  "timestamp": zod.string().max(importGuestInvestigationBodyAnalysisOneDetailsExifTimestampMax).optional()
+}).optional()
+}).optional()
+}).nullable().describe('Optional sanitized Image Locator metadata. Provider claims are not independent verification.'),zod.null()]).optional(),
+  "createdAt": zod.coerce.date()
+})
+
+export const importGuestInvestigationResponseCandidatesItemConfidenceMin = 0;
+export const importGuestInvestigationResponseCandidatesItemConfidenceMax = 1;
+
+export const importGuestInvestigationResponseAnalysisVideoDurationSMin = 0;
+
+export const importGuestInvestigationResponseAnalysisVideoFpsMin = 0;
+
+export const importGuestInvestigationResponseAnalysisVideoFramesAnalyzedMin = 0;
+
+export const importGuestInvestigationResponseAnalysisVideoEmbeddedGpsLatitudeMin = -90;
+export const importGuestInvestigationResponseAnalysisVideoEmbeddedGpsLatitudeMax = 90;
+
+export const importGuestInvestigationResponseAnalysisVideoEmbeddedGpsLongitudeMin = -180;
+export const importGuestInvestigationResponseAnalysisVideoEmbeddedGpsLongitudeMax = 180;
+
+export const importGuestInvestigationResponseAnalysisContributingFramesItemIndexMin = 0;
+
+export const importGuestInvestigationResponseAnalysisContributingFramesItemTimestampSMin = 0;
+
+export const importGuestInvestigationResponseAnalysisContributingFramesItemCandidatesItemMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisContributingFramesItemCandidatesMax = 10;
+
+export const importGuestInvestigationResponseAnalysisContributingFramesMax = 10;
+
+export const importGuestInvestigationResponseAnalysisLatitudeMin = -90;
+export const importGuestInvestigationResponseAnalysisLatitudeMax = 90;
+
+export const importGuestInvestigationResponseAnalysisLongitudeMin = -180;
+export const importGuestInvestigationResponseAnalysisLongitudeMax = 180;
+
+export const importGuestInvestigationResponseAnalysisMapUrlMax = 2000;
+
+export const importGuestInvestigationResponseAnalysisAddressMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisConfidenceMin = 0;
+export const importGuestInvestigationResponseAnalysisConfidenceMax = 1;
+
+export const importGuestInvestigationResponseAnalysisSourceMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisVerifiedMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisWarningMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisDefinedRadiusKmMin = 0;
+
+export const importGuestInvestigationResponseAnalysisPrecisionMMin = 0;
+
+
+export const importGuestInvestigationResponseAnalysisSearchAreasItemNameMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisSearchAreasItemCountryMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisSearchAreasItemLatitudeMin = -90;
+export const importGuestInvestigationResponseAnalysisSearchAreasItemLatitudeMax = 90;
+
+export const importGuestInvestigationResponseAnalysisSearchAreasItemLongitudeMin = -180;
+export const importGuestInvestigationResponseAnalysisSearchAreasItemLongitudeMax = 180;
+
+export const importGuestInvestigationResponseAnalysisSearchAreasItemSearchRadiusKmMin = 0;
+
+export const importGuestInvestigationResponseAnalysisSearchAreasItemScoreMin = 0;
+export const importGuestInvestigationResponseAnalysisSearchAreasItemScoreMax = 1;
+
+export const importGuestInvestigationResponseAnalysisSearchAreasItemMapStatusMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisSearchAreasMax = 10;
+
+export const importGuestInvestigationResponseAnalysisRejectedItemNameMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisRejectedItemReasonMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisRejectedMax = 10;
+
+export const importGuestInvestigationResponseAnalysisNearbyPlacesItemTitleMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisNearbyPlacesItemDistanceKmMin = 0;
+
+export const importGuestInvestigationResponseAnalysisNearbyPlacesMax = 10;
+
+export const importGuestInvestigationResponseAnalysisForensicsAuthenticityMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisForensicsNotesItemMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisForensicsNotesMax = 10;
+
+export const importGuestInvestigationResponseAnalysisReasoningTraceItemStageMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisReasoningTraceItemDetailsItemMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisReasoningTraceItemDetailsMax = 10;
+
+export const importGuestInvestigationResponseAnalysisReasoningTraceItemStepMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisReasoningTraceItemDetailMax = 1200;
+
+export const importGuestInvestigationResponseAnalysisReasoningTraceMax = 10;
+
+export const importGuestInvestigationResponseAnalysisDetailsExifTimestampMax = 1200;
+
+
+
+export const ImportGuestInvestigationResponse = zod.object({
+  "status": zod.union([zod.literal('analyzing'),zod.literal('done'),zod.literal('failed'),zod.literal(null)]).nullish(),
+  "analysisError": zod.string().nullish(),
+  "id": zod.uuid(),
+  "title": zod.string(),
+  "desk": zod.enum(['original', 'recreation', 'fake-news']),
+  "originalName": zod.string(),
+  "contentType": zod.string(),
+  "context": zod.string().nullable(),
+  "shotAt": zod.coerce.date().nullable(),
+  "summary": zod.string(),
+  "candidates": zod.array(zod.object({
+  "place": zod.string(),
+  "region": zod.string().nullable(),
+  "country": zod.string().nullable(),
+  "confidence": zod.number().min(importGuestInvestigationResponseCandidatesItemConfidenceMin).max(importGuestInvestigationResponseCandidatesItemConfidenceMax),
+  "rationale": zod.string(),
+  "clues": zod.array(zod.string()),
+  "mapsUrl": zod.url(),
+  "photoReferences": zod.array(zod.object({
+  "imageUrl": zod.url(),
+  "thumbnailUrl": zod.url().nullish(),
+  "sourceUrl": zod.url(),
+  "caption": zod.string().nullish()
+})).optional(),
+  "photoSearchStatus": zod.enum(['found', 'no_results', 'unavailable']).optional()
+})),
+  "clues": zod.array(zod.object({
+  "label": zod.string(),
+  "observation": zod.string(),
+  "significance": zod.string()
+})),
+  "analysis": zod.object({
+  "media_type": zod.enum(['video', 'image']).optional(),
+  "video": zod.object({
+  "duration_s": zod.number().min(importGuestInvestigationResponseAnalysisVideoDurationSMin).optional(),
+  "fps": zod.number().min(importGuestInvestigationResponseAnalysisVideoFpsMin).optional(),
+  "frames_analyzed": zod.int().min(importGuestInvestigationResponseAnalysisVideoFramesAnalyzedMin).optional(),
+  "embedded_gps": zod.object({
+  "latitude": zod.number().min(importGuestInvestigationResponseAnalysisVideoEmbeddedGpsLatitudeMin).max(importGuestInvestigationResponseAnalysisVideoEmbeddedGpsLatitudeMax),
+  "longitude": zod.number().min(importGuestInvestigationResponseAnalysisVideoEmbeddedGpsLongitudeMin).max(importGuestInvestigationResponseAnalysisVideoEmbeddedGpsLongitudeMax)
+}).optional()
+}).optional(),
+  "contributing_frames": zod.array(zod.object({
+  "index": zod.int().min(importGuestInvestigationResponseAnalysisContributingFramesItemIndexMin).optional(),
+  "timestamp_s": zod.number().min(importGuestInvestigationResponseAnalysisContributingFramesItemTimestampSMin).optional(),
+  "candidates": zod.array(zod.string().max(importGuestInvestigationResponseAnalysisContributingFramesItemCandidatesItemMax)).max(importGuestInvestigationResponseAnalysisContributingFramesItemCandidatesMax).optional(),
+  "clues_found": zod.boolean().optional()
+})).max(importGuestInvestigationResponseAnalysisContributingFramesMax).optional(),
+  "latitude": zod.number().min(importGuestInvestigationResponseAnalysisLatitudeMin).max(importGuestInvestigationResponseAnalysisLatitudeMax).optional(),
+  "longitude": zod.number().min(importGuestInvestigationResponseAnalysisLongitudeMin).max(importGuestInvestigationResponseAnalysisLongitudeMax).optional(),
+  "map_url": zod.url().max(importGuestInvestigationResponseAnalysisMapUrlMax).optional(),
+  "address": zod.string().max(importGuestInvestigationResponseAnalysisAddressMax).optional(),
+  "confidence": zod.number().min(importGuestInvestigationResponseAnalysisConfidenceMin).max(importGuestInvestigationResponseAnalysisConfidenceMax).optional(),
+  "source": zod.string().max(importGuestInvestigationResponseAnalysisSourceMax).optional(),
+  "verified": zod.string().max(importGuestInvestigationResponseAnalysisVerifiedMax).optional(),
+  "warning": zod.string().max(importGuestInvestigationResponseAnalysisWarningMax).optional(),
+  "meets_defined_radius": zod.boolean().optional(),
+  "defined_radius_km": zod.number().min(importGuestInvestigationResponseAnalysisDefinedRadiusKmMin).optional(),
+  "precision_m": zod.number().min(importGuestInvestigationResponseAnalysisPrecisionMMin).optional(),
+  "elevation_m": zod.number().optional(),
+  "search_areas": zod.array(zod.object({
+  "rank": zod.int().min(1).optional(),
+  "name": zod.string().max(importGuestInvestigationResponseAnalysisSearchAreasItemNameMax).optional(),
+  "country": zod.string().max(importGuestInvestigationResponseAnalysisSearchAreasItemCountryMax).optional(),
+  "latitude": zod.number().min(importGuestInvestigationResponseAnalysisSearchAreasItemLatitudeMin).max(importGuestInvestigationResponseAnalysisSearchAreasItemLatitudeMax).optional(),
+  "longitude": zod.number().min(importGuestInvestigationResponseAnalysisSearchAreasItemLongitudeMin).max(importGuestInvestigationResponseAnalysisSearchAreasItemLongitudeMax).optional(),
+  "search_radius_km": zod.number().min(importGuestInvestigationResponseAnalysisSearchAreasItemSearchRadiusKmMin).optional(),
+  "score": zod.number().min(importGuestInvestigationResponseAnalysisSearchAreasItemScoreMin).max(importGuestInvestigationResponseAnalysisSearchAreasItemScoreMax).optional(),
+  "map_status": zod.string().max(importGuestInvestigationResponseAnalysisSearchAreasItemMapStatusMax).optional()
+})).max(importGuestInvestigationResponseAnalysisSearchAreasMax).optional(),
+  "rejected": zod.array(zod.object({
+  "name": zod.string().max(importGuestInvestigationResponseAnalysisRejectedItemNameMax).optional(),
+  "reason": zod.string().max(importGuestInvestigationResponseAnalysisRejectedItemReasonMax).optional()
+})).max(importGuestInvestigationResponseAnalysisRejectedMax).optional(),
+  "nearby_places": zod.array(zod.object({
+  "title": zod.string().max(importGuestInvestigationResponseAnalysisNearbyPlacesItemTitleMax).optional(),
+  "distance_km": zod.number().min(importGuestInvestigationResponseAnalysisNearbyPlacesItemDistanceKmMin).optional()
+})).max(importGuestInvestigationResponseAnalysisNearbyPlacesMax).optional(),
+  "forensics": zod.object({
+  "has_gps": zod.boolean().optional(),
+  "authenticity": zod.string().max(importGuestInvestigationResponseAnalysisForensicsAuthenticityMax).optional(),
+  "edited": zod.boolean().optional(),
+  "is_screenshot": zod.boolean().optional(),
+  "metadata_stripped": zod.boolean().optional(),
+  "notes": zod.array(zod.string().max(importGuestInvestigationResponseAnalysisForensicsNotesItemMax)).max(importGuestInvestigationResponseAnalysisForensicsNotesMax).optional()
+}).optional(),
+  "reasoning_trace": zod.array(zod.object({
+  "stage": zod.string().max(importGuestInvestigationResponseAnalysisReasoningTraceItemStageMax).optional(),
+  "details": zod.array(zod.string().max(importGuestInvestigationResponseAnalysisReasoningTraceItemDetailsItemMax)).max(importGuestInvestigationResponseAnalysisReasoningTraceItemDetailsMax).optional(),
+  "step": zod.string().max(importGuestInvestigationResponseAnalysisReasoningTraceItemStepMax).optional(),
+  "detail": zod.string().max(importGuestInvestigationResponseAnalysisReasoningTraceItemDetailMax).optional()
+})).max(importGuestInvestigationResponseAnalysisReasoningTraceMax).optional(),
+  "details": zod.object({
+  "exif": zod.object({
+  "timestamp": zod.string().max(importGuestInvestigationResponseAnalysisDetailsExifTimestampMax).optional()
+}).optional()
+}).optional()
+}).nullish().describe('Optional sanitized Image Locator metadata. Provider claims are not independent verification.'),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * Moves a case saved in guest mode, with its leads, review notes and guide conversation, into the signed-in account.
+ */
+export const importGuestCaseBodyCaseFirstNameMax = 80;
+
+export const importGuestCaseBodyCaseLastNameMax = 80;
+
+export const importGuestCaseBodyCaseNicknameMax = 80;
+
+export const importGuestCaseBodyCaseAgeDescriptionMax = 40;
+
+export const importGuestCaseBodyCaseLastKnownDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const importGuestCaseBodyCaseLastKnownAreaMax = 160;
+
+export const importGuestCaseBodyCaseOfficialReferenceMax = 120;
+
+export const importGuestCaseBodyCaseNotesMax = 3000;
+
+export const importGuestCaseBodyCaseHeadshotOneObjectPathMax = 200;
+
+
+export const importGuestCaseBodyCaseHeadshotOneObjectPathRegExp = new RegExp('^/objects/uploads/[a-f0-9-]+$');
+export const importGuestCaseBodyCaseHeadshotOneOriginalNameMax = 255;
+
+export const importGuestCaseBodyReviewObservationsMax = 10000;
+
+export const importGuestCaseBodyReviewNextStepsMax = 10000;
+
+
+export const importGuestCaseBodyGuideFactsLastSeenTimeMax = 160;
+
+export const importGuestCaseBodyGuideFactsLastSeenPlaceMax = 160;
+
+export const importGuestCaseBodyGuideFactsClothingMax = 500;
+
+export const importGuestCaseBodyGuideFactsSafetyReasonMax = 1000;
+
+export const importGuestCaseBodyLeadsItemLeadTitleMax = 160;
+
+export const importGuestCaseBodyLeadsItemLeadSourceMax = 200;
+
+export const importGuestCaseBodyLeadsItemLeadSourceUrlMax = 2000;
+
+export const importGuestCaseBodyLeadsItemLeadNotesMax = 3000;
+
+export const importGuestCaseBodyLeadsItemLeadReportedTakenOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const importGuestCaseBodyLeadsItemLeadPostedOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const importGuestCaseBodyLeadsItemLeadPhotoOneObjectPathMax = 200;
+
+
+export const importGuestCaseBodyLeadsItemLeadPhotoOneObjectPathRegExp = new RegExp('^/objects/uploads/[a-f0-9-]+$');
+export const importGuestCaseBodyLeadsItemLeadPhotoOneOriginalNameMax = 255;
+
+export const importGuestCaseBodyLeadsMax = 500;
+
+
+
+export const ImportGuestCaseBody = zod.object({
+  "case": zod.object({
+  "clientRequestId": zod.uuid(),
+  "firstName": zod.string().min(1).max(importGuestCaseBodyCaseFirstNameMax),
+  "lastName": zod.string().max(importGuestCaseBodyCaseLastNameMax).optional(),
+  "nickname": zod.string().max(importGuestCaseBodyCaseNicknameMax).optional(),
+  "ageDescription": zod.string().max(importGuestCaseBodyCaseAgeDescriptionMax).optional(),
+  "lastKnownDate": zod.string().regex(importGuestCaseBodyCaseLastKnownDateRegExp).nullish(),
+  "lastKnownArea": zod.string().max(importGuestCaseBodyCaseLastKnownAreaMax).optional(),
+  "responderRole": zod.enum(['family-or-guardian', 'authorized-responder', 'other']),
+  "officialReference": zod.string().max(importGuestCaseBodyCaseOfficialReferenceMax).optional(),
+  "notes": zod.string().max(importGuestCaseBodyCaseNotesMax).optional(),
+  "privacyAcknowledged": zod.literal(true),
+  "headshot": zod.union([zod.object({
+  "objectPath": zod.string().max(importGuestCaseBodyCaseHeadshotOneObjectPathMax).regex(importGuestCaseBodyCaseHeadshotOneObjectPathRegExp),
+  "originalName": zod.string().min(1).max(importGuestCaseBodyCaseHeadshotOneOriginalNameMax),
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp'])
+}),zod.null()]).optional()
+}),
+  "review": zod.object({
+  "observations": zod.string().max(importGuestCaseBodyReviewObservationsMax),
+  "nextSteps": zod.string().max(importGuestCaseBodyReviewNextStepsMax),
+  "revision": zod.int().min(1),
+  "updatedAt": zod.coerce.date()
+}).optional(),
+  "guide": zod.object({
+  "facts": zod.object({
+  "ageGroup": zod.union([zod.literal('child'),zod.literal('teen'),zod.literal('adult'),zod.literal('older_adult'),zod.literal(null)]).nullable(),
+  "mayWanderOrBeConfused": zod.boolean().nullable(),
+  "needsMedication": zod.boolean().nullable(),
+  "limitedMobility": zod.boolean().nullable(),
+  "nonverbal": zod.boolean().nullable(),
+  "lastSeenTime": zod.string().max(importGuestCaseBodyGuideFactsLastSeenTimeMax).nullable(),
+  "lastSeenPlace": zod.string().max(importGuestCaseBodyGuideFactsLastSeenPlaceMax).nullable(),
+  "clothing": zod.string().max(importGuestCaseBodyGuideFactsClothingMax).nullable(),
+  "called911": zod.boolean().nullable(),
+  "safetyReason": zod.string().max(importGuestCaseBodyGuideFactsSafetyReasonMax).nullable(),
+  "purpose": zod.enum(['find_missing_person', 'unclear', 'tracking_concern']),
+  "missingFields": zod.array(zod.enum(['safetyReason', 'lastSeenTime', 'lastSeenPlace']))
+}),
+  "gate": zod.enum(['allowed', 'needs_clarification', 'blocked']),
+  "emergency": zod.boolean(),
+  "question": zod.string().nullable(),
+  "questionsAsked": zod.int(),
+  "revision": zod.int(),
+  "log": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant', 'gate', 'note']),
+  "text": zod.string(),
+  "at": zod.string()
+}))
+}).optional(),
+  "leads": zod.array(zod.object({
+  "lead": zod.object({
+  "clientRequestId": zod.uuid(),
+  "kind": zod.enum(['photo', 'link', 'tip']),
+  "title": zod.string().min(1).max(importGuestCaseBodyLeadsItemLeadTitleMax),
+  "source": zod.string().min(1).max(importGuestCaseBodyLeadsItemLeadSourceMax),
+  "sourceUrl": zod.string().max(importGuestCaseBodyLeadsItemLeadSourceUrlMax).optional(),
+  "notes": zod.string().max(importGuestCaseBodyLeadsItemLeadNotesMax).optional(),
+  "reportedTakenOn": zod.string().regex(importGuestCaseBodyLeadsItemLeadReportedTakenOnRegExp).nullish(),
+  "postedOn": zod.string().regex(importGuestCaseBodyLeadsItemLeadPostedOnRegExp).nullish(),
+  "permissionGranted": zod.literal(true),
+  "photo": zod.union([zod.object({
+  "objectPath": zod.string().max(importGuestCaseBodyLeadsItemLeadPhotoOneObjectPathMax).regex(importGuestCaseBodyLeadsItemLeadPhotoOneObjectPathRegExp),
+  "originalName": zod.string().min(1).max(importGuestCaseBodyLeadsItemLeadPhotoOneOriginalNameMax),
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp'])
+}),zod.null()]).optional()
+}),
+  "reviewStatus": zod.enum(['needs-verification', 'relevant', 'unrelated']),
+  "createdAt": zod.coerce.date()
+})).max(importGuestCaseBodyLeadsMax),
+  "createdAt": zod.coerce.date()
+})
+
+export const importGuestCaseResponseOneFirstNameMax = 80;
+
+export const importGuestCaseResponseOneLastNameMax = 80;
+
+export const importGuestCaseResponseOneNicknameMax = 80;
+
+export const importGuestCaseResponseOneAgeDescriptionMax = 40;
+
+export const importGuestCaseResponseOneLastKnownDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const importGuestCaseResponseOneLastKnownAreaMax = 160;
+
+export const importGuestCaseResponseOneOfficialReferenceMax = 120;
+
+export const importGuestCaseResponseOneNotesMax = 3000;
+
+export const importGuestCaseResponseOneHeadshotOneObjectPathMax = 200;
+
+
+export const importGuestCaseResponseOneHeadshotOneObjectPathRegExp = new RegExp('^/objects/uploads/[a-f0-9-]+$');
+export const importGuestCaseResponseOneHeadshotOneOriginalNameMax = 255;
+
+export const importGuestCaseResponseTwoReviewObservationsMax = 10000;
+
+export const importGuestCaseResponseTwoReviewNextStepsMax = 10000;
+
+
+export const importGuestCaseResponseTwoGuideFactsLastSeenTimeMax = 160;
+
+export const importGuestCaseResponseTwoGuideFactsLastSeenPlaceMax = 160;
+
+export const importGuestCaseResponseTwoGuideFactsClothingMax = 500;
+
+export const importGuestCaseResponseTwoGuideFactsSafetyReasonMax = 1000;
+
+export const importGuestCaseResponseTwoLeadsItemOneTitleMax = 160;
+
+export const importGuestCaseResponseTwoLeadsItemOneSourceMax = 200;
+
+export const importGuestCaseResponseTwoLeadsItemOneSourceUrlMax = 2000;
+
+export const importGuestCaseResponseTwoLeadsItemOneNotesMax = 3000;
+
+export const importGuestCaseResponseTwoLeadsItemOneReportedTakenOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const importGuestCaseResponseTwoLeadsItemOnePostedOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const importGuestCaseResponseTwoLeadsItemOnePhotoOneObjectPathMax = 200;
+
+
+export const importGuestCaseResponseTwoLeadsItemOnePhotoOneObjectPathRegExp = new RegExp('^/objects/uploads/[a-f0-9-]+$');
+export const importGuestCaseResponseTwoLeadsItemOnePhotoOneOriginalNameMax = 255;
+
+
+
+export const ImportGuestCaseResponse = zod.object({
+  "clientRequestId": zod.uuid(),
+  "firstName": zod.string().min(1).max(importGuestCaseResponseOneFirstNameMax),
+  "lastName": zod.string().max(importGuestCaseResponseOneLastNameMax).optional(),
+  "nickname": zod.string().max(importGuestCaseResponseOneNicknameMax).optional(),
+  "ageDescription": zod.string().max(importGuestCaseResponseOneAgeDescriptionMax).optional(),
+  "lastKnownDate": zod.string().regex(importGuestCaseResponseOneLastKnownDateRegExp).nullish(),
+  "lastKnownArea": zod.string().max(importGuestCaseResponseOneLastKnownAreaMax).optional(),
+  "responderRole": zod.enum(['family-or-guardian', 'authorized-responder', 'other']),
+  "officialReference": zod.string().max(importGuestCaseResponseOneOfficialReferenceMax).optional(),
+  "notes": zod.string().max(importGuestCaseResponseOneNotesMax).optional(),
+  "privacyAcknowledged": zod.literal(true),
+  "headshot": zod.union([zod.object({
+  "objectPath": zod.string().max(importGuestCaseResponseOneHeadshotOneObjectPathMax).regex(importGuestCaseResponseOneHeadshotOneObjectPathRegExp),
+  "originalName": zod.string().min(1).max(importGuestCaseResponseOneHeadshotOneOriginalNameMax),
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp'])
+}),zod.null()]).optional()
+}).and(zod.object({
+  "id": zod.uuid(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "review": zod.object({
+  "observations": zod.string().max(importGuestCaseResponseTwoReviewObservationsMax),
+  "nextSteps": zod.string().max(importGuestCaseResponseTwoReviewNextStepsMax),
+  "revision": zod.int().min(1),
+  "updatedAt": zod.coerce.date()
+}).optional(),
+  "guide": zod.object({
+  "facts": zod.object({
+  "ageGroup": zod.union([zod.literal('child'),zod.literal('teen'),zod.literal('adult'),zod.literal('older_adult'),zod.literal(null)]).nullable(),
+  "mayWanderOrBeConfused": zod.boolean().nullable(),
+  "needsMedication": zod.boolean().nullable(),
+  "limitedMobility": zod.boolean().nullable(),
+  "nonverbal": zod.boolean().nullable(),
+  "lastSeenTime": zod.string().max(importGuestCaseResponseTwoGuideFactsLastSeenTimeMax).nullable(),
+  "lastSeenPlace": zod.string().max(importGuestCaseResponseTwoGuideFactsLastSeenPlaceMax).nullable(),
+  "clothing": zod.string().max(importGuestCaseResponseTwoGuideFactsClothingMax).nullable(),
+  "called911": zod.boolean().nullable(),
+  "safetyReason": zod.string().max(importGuestCaseResponseTwoGuideFactsSafetyReasonMax).nullable(),
+  "purpose": zod.enum(['find_missing_person', 'unclear', 'tracking_concern']),
+  "missingFields": zod.array(zod.enum(['safetyReason', 'lastSeenTime', 'lastSeenPlace']))
+}),
+  "gate": zod.enum(['allowed', 'needs_clarification', 'blocked']),
+  "emergency": zod.boolean(),
+  "question": zod.string().nullable(),
+  "questionsAsked": zod.int(),
+  "revision": zod.int(),
+  "log": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant', 'gate', 'note']),
+  "text": zod.string(),
+  "at": zod.string()
+}))
+}).optional(),
+  "leads": zod.array(zod.object({
+  "clientRequestId": zod.uuid(),
+  "kind": zod.enum(['photo', 'link', 'tip']),
+  "title": zod.string().min(1).max(importGuestCaseResponseTwoLeadsItemOneTitleMax),
+  "source": zod.string().min(1).max(importGuestCaseResponseTwoLeadsItemOneSourceMax),
+  "sourceUrl": zod.string().max(importGuestCaseResponseTwoLeadsItemOneSourceUrlMax).optional(),
+  "notes": zod.string().max(importGuestCaseResponseTwoLeadsItemOneNotesMax).optional(),
+  "reportedTakenOn": zod.string().regex(importGuestCaseResponseTwoLeadsItemOneReportedTakenOnRegExp).nullish(),
+  "postedOn": zod.string().regex(importGuestCaseResponseTwoLeadsItemOnePostedOnRegExp).nullish(),
+  "permissionGranted": zod.literal(true),
+  "photo": zod.union([zod.object({
+  "objectPath": zod.string().max(importGuestCaseResponseTwoLeadsItemOnePhotoOneObjectPathMax).regex(importGuestCaseResponseTwoLeadsItemOnePhotoOneObjectPathRegExp),
+  "originalName": zod.string().min(1).max(importGuestCaseResponseTwoLeadsItemOnePhotoOneOriginalNameMax),
+  "contentType": zod.enum(['image/jpeg', 'image/png', 'image/webp'])
+}),zod.null()]).optional()
+}).and(zod.object({
+  "id": zod.uuid(),
+  "reviewStatus": zod.enum(['needs-verification', 'relevant', 'unrelated']),
+  "createdAt": zod.coerce.date()
+})))
+}))
+
+
 export const guideIntakeBodyTextMax = 6000;
 
 export const guideIntakeBodyRevisionMin = 0;

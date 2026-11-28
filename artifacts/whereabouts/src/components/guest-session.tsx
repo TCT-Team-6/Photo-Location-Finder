@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Show } from '@clerk/react';
+import { Show, useAuth } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { endGuestSession, guestSessionFlag, startGuestSession } from '@/lib/guest/guest-mode';
@@ -43,7 +43,11 @@ export function GuestSessionProvider({ children }: { children: ReactNode }) {
 /** Content for anyone with a workspace: signed-in users and guests. */
 export function SignedInOrGuest({ children }: { children: ReactNode }) {
   const { isGuest } = useGuestSession();
-  return isGuest ? <>{children}</> : <Show when="signed-in">{children}</Show>;
+  // Wait for Clerk even for guests: it must read sign-in hand-off parameters from the URL
+  // before any guest redirect replaces it, or signing in from guest mode silently fails.
+  const { isLoaded } = useAuth();
+  if (isGuest) return isLoaded ? <>{children}</> : null;
+  return <Show when="signed-in">{children}</Show>;
 }
 
 /** Content for visitors who have neither signed in nor started as a guest. */

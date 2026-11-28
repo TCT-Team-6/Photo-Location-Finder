@@ -28,7 +28,7 @@ _Populate as you build — short repo map plus pointers to the source-of-truth f
 
 _Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
 
-- **Guest mode** ("Start as guest"): guests get every feature without an account. Their investigations, cases, leads, and photos live only in the browser's IndexedDB (the user chose this over cookies, which are too small). In guest mode a browser-side layer answers the normal `/api/*` calls from IndexedDB; only analysis, validation, and the AI Guide go to the stateless, rate-limited `/api/guest/*` routes, which never touch the database. Guest data is not moved into an account on sign-in.
+- **Guest mode** ("Start as guest"): guests get every feature without an account. Their investigations, cases, leads, and photos live only in the browser's IndexedDB (the user chose this over cookies, which are too small). In guest mode a browser-side layer answers the normal `/api/*` calls from IndexedDB; only analysis, validation, and the AI Guide go to the stateless, rate-limited `/api/guest/*` routes, which never touch the database. After signing in, the user is offered (never automatically) to move guest work into their account via `/api/imports/*`; saved reports move as-is with no re-analysis, and each item leaves the device only after the account saved it.
 
 ### Demo analytics collector
 
@@ -67,6 +67,7 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 _Populate as you build — sharp edges, "always run X before Y" rules._
 
+- Guest routes must wait for Clerk to load before redirecting, or Clerk loses its sign-in hand-off URL parameters and signing in from guest mode silently fails.
 - Guest-mode requests to the server must keep default fetch credentials; `credentials: 'omit'` makes the hosting proxy reject them with "Failed to fetch".
 - Any new `/api/*` endpoint also needs a guest-mode handler in `artifacts/whereabouts/src/lib/guest/guest-api.ts`, or guests get a "not available in guest mode" 404.
 
