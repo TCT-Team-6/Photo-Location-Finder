@@ -16,3 +16,4 @@
 - [Instrument render perf](instrument-render-perf.md) — Page-switch freezes were 3D setup; share one environment, compile shaders async; keep-alive pages would not help.
 - [Fresh analysis rule](fresh-analysis.md) — Never reuse backend responses; same image or retry always runs a new analysis.
 - [Guest mode](guest-mode.md) — Guest data stays in browser IndexedDB by user choice; guest server routes are stateless and rate-limited.
+- [Private storage env staleness](storage-env-staleness.md) — Missing PRIVATE_OBJECT_DIR with storage provisioned means a stale API process; restart, never reprovision.
